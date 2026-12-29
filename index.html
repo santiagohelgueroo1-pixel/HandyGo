@@ -1211,7 +1211,7 @@ const SEED_BIO = {
   p10:['Albañilería general y pintura.', ['Pintura', 'Revoques', 'Pisos']]
 };
 PROVS.forEach(p => { if (SEED_BIO[p.id]) { p.bio = SEED_BIO[p.id][0]; p.esp = SEED_BIO[p.id][1]; p.hor = 'Lunes a sábado, 8 a 19 h'; } });
-const provInfo = id => PROVS.find(p => p.id === id) || (() => { const p = DB.provs.find(x => x.id === id); return p ? {id, n:p.nombre, r:p.rubro, m:p.mat, s:avg(p), v:p.rev.length, y:p.anios, z:p.zona, resp:'Profesional nuevo', foto:p.foto, bio:p.bio, esp:p.esp || [], hor:horTxt(p.agenda || defAgenda()), port:p.port || [], portTxt:p.portTxt || [], rev:p.rev.map(r => [r.from, r.c || '', r.s, r.resp || '']), vis:p.vis, visDesc:p.visDesc, min:p.min, radio:p.radio, plus:p.plus} : {n:'Profesional', r:'', s:'-', v:0, y:0, rev:[]}; })();
+const provInfo = id => PROVS.find(p => p.id === id) || (() => { const p = DB.provs.find(x => x.id === id); return p ? {id, n:p.nombre, r:p.rubro, m:p.mat, s:avg(p), v:p.rev.length, y:p.anios, z:p.zona, resp:'Profesional nuevo', foto:p.foto, bio:p.bio, esp:p.esp || [], hor:horTxt(p.agenda || defAgenda()), port:p.port || [], portTxt:p.portTxt || [], rev:p.rev.map(r => [r.from, r.c || '', r.s, r.resp || '']), vis:p.vis, visDesc:p.visDesc, min:p.min, radio:p.radio, plus:p.plus, verif:p.verif} : {n:'Profesional', r:'', s:'-', v:0, y:0, rev:[]}; })();
 /* ---------- agenda y turnos ---------- */
 // Franjas de turnos (m y t quedan solo para leer turnos viejos)
 const FR = {a:'9 a 11 h', b:'11 a 13 h', c:'13 a 15 h', d:'15 a 18 h', e:'desde las 18 h', m:'9 a 12 h', t:'14 a 18 h'};
@@ -1490,7 +1490,7 @@ ACT.reg = t => {
      ${field('mat', 'Matrícula', 'text', 'N.º de matrícula', 'Obligatoria para Gas y Electricidad')}
      ${field('anios', 'Años de experiencia', 'number', '5')}
      <label class="f" for="bio">Contá sobre vos<textarea id="bio" rows="3" placeholder="Ej: Plomero hace 10 años, trabajo prolijo y explico qué hice"></textarea><span class="hint">Es lo primero que leen los clientes en tu perfil</span></label>
-     <button class="btn w" id="dniBtn" data-a="dni">${ico('shield')} Verificar identidad con DNI</button>` : ''}
+     ${CLOUD ? '<p class="small mut" style="margin:0">Después de crear la cuenta vas a poder verificar tu identidad desde tu perfil.</p>' : `<button class="btn w" id="dniBtn" data-a="dni">${ico('shield')} Simular verificación (demo)</button>`}` : ''}
    <label class="chk" for="terms"><input type="checkbox" id="terms"><span>Leí y acepto los <button type="button" class="linkbtn" data-a="legal">Términos y la Política de privacidad</button></span></label>
    <div class="err" id="err" role="alert"></div>
    <button class="btn p w" data-a="doReg">Crear cuenta</button>
@@ -1520,7 +1520,8 @@ ACT.regPrev = () => {
   $('#regHead').innerHTML = ahead('role', 'Creá tu perfil de profesional', 'Paso 1 de 2 · Tus datos', 1);
   const v = $('#view'); v.scrollTop = 0; v.classList.remove('a-right', 'a-left'); void v.offsetWidth; v.classList.add('a-left');
 };
-ACT.dni = (v, b) => { b.disabled = true; b.textContent = 'Validando con RENAPER…'; setTimeout(() => { REG.dni = true; b.disabled = false; b.className = 'btn w'; b.style.cssText = 'border-color:var(--ok);color:var(--ok)'; b.innerHTML = ico('check') + ' Identidad verificada'; }, 1200); };
+// Solo en el modo local de demostración: con cuentas reales verifica el servidor (api/verificar.js)
+ACT.dni = (v, b) => { b.disabled = true; b.textContent = 'Simulando…'; setTimeout(() => { REG.dni = true; b.disabled = false; b.className = 'btn w'; b.style.cssText = 'border-color:var(--ok);color:var(--ok)'; b.innerHTML = ico('check') + ' Verificación simulada'; }, 1200); };
 ACT.doReg = async (v, btn) => {
   const val = id => ($('#' + id)?.value || '').trim();
   const d = {id:uid(), nombre:val('nombre'), usuario:val('usuario').toLowerCase(), mail:val('mail').toLowerCase(), pass:val('pass'), zona:val('zona'), foto:REG.foto || null};
@@ -1531,7 +1532,8 @@ ACT.doReg = async (v, btn) => {
   if (!e && REG.t === 'p') {
     d.rubro = val('rubro'); d.mat = val('mat'); d.anios = +val('anios') || 0; d.bio = val('bio'); d.esp = []; d.port = []; d.hor = 'Lunes a viernes, 8 a 18 h'; d.agenda = defAgenda();
     if (['Gas', 'Electricidad'].includes(d.rubro) && !d.mat) e = `Para ${d.rubro} la matrícula es obligatoria.`;
-    else if (!REG.dni) e = 'Verificá tu identidad con DNI para continuar.';
+    else if (!CLOUD && !REG.dni) e = 'Tocá “Simular verificación” para continuar.';
+    else if (!CLOUD) d.verif = {e:'ok', demo:true};
   }
   if (!e && !$('#terms').checked) e = 'Para crear la cuenta tenés que aceptar los Términos y la Política de privacidad.';
   if (e) { $('#err').textContent = e; return; }
@@ -1540,8 +1542,7 @@ ACT.doReg = async (v, btn) => {
   if (REG.t === 'u') { d.cr = 5; d.resueltos = 0; DB.users.push(d); }
   else { d.rev = []; d.on = true; d.desc = []; DB.provs.push(d); seedProvJobs(d); }
   DB.cur = {t:REG.t, id:d.id}; save();
-  if (REG.t === 'p') { view(`<div class="empty" style="padding-top:80px">${ico('shield')}<h2>Revisando tu perfil…</h2><p>Validamos tu identidad${d.mat ? ' y tu matrícula' : ''}.</p></div>`); setTimeout(enter, 1500); }
-  else enter();
+  enter();
 };
 const DEMO_FIN = {Plomería:[['Cambio de flexible del lavatorio', 16000, 6], ['Destapación de la pileta de la cocina', 21000, 40]],
   Gas:[['Revisión del calefón', 26000, 6], ['Cambio de la llave de paso de la cocina', 30000, 40]]};
@@ -2546,7 +2547,7 @@ function pedir() {
   const j = {id:'j' + uid(), uid:u.id, un:u.nombre, zona:u.zona + cerca, caso:s.caso, rubro:s.rubro, hard:s.hard, code:s.code, desc:s.desc, intentos:s.intentos, img:s.img, f:s.f || null, diag:s.diag || '', estado:'nuevo', offers:[], msgs:[], ts:Date.now()};
   if (CLOUD && j.img) { const raw = j.img; j.img = null; upPhoto(raw).then(url => { j.img = url; save(); }); }
   DB.jobs.unshift(j); save(); logTrans('k', 'Pedido enviado a profesionales · ' + j.code);
-  say(`Listo. Enviamos tu caso <b class="num">${esc(j.code)}</b> a profesionales verificados de ${esc(j.rubro.toLowerCase())} en tu zona. Los presupuestos van a aparecer en <b>Arreglos</b>.`);
+  say(`Listo. Enviamos tu caso <b class="num">${esc(j.code)}</b> a profesionales de ${esc(j.rubro.toLowerCase())} en tu zona. Los presupuestos van a aparecer en <b>Arreglos</b>.`);
   chips([['Ver mi arreglo', () => { V.tab = 'ped'; V.arr = 'curso'; V.job = j.id; render(); }, 'p'], ['Nueva consulta', () => ACT.newCase()]]);
   const ps = PROVS.filter(p => p.r === j.rubro);
   const msgs = ['Hola, vi tu caso. Con el resumen ya sé qué llevar. Elegí el turno que te quede mejor.', 'Buenas, puedo ir esta semana. El precio incluye la mano de obra.'];
@@ -2761,7 +2762,7 @@ function vJob() {
        ${best ? `<span class="tag obest ${B.precio === i ? 'y' : 'b'}">${B.precio === i ? 'Mejor precio' : B.cal === i ? 'Mejor calificado' : 'Puede antes'}</span>` : ''}
        <div class="oh">${avatar(p.n, p.foto)}<div class="on"><h3>${esc(p.n)}</h3><div class="small">${stars(p.s)} <span class="mut">· ${p.v} reseñas</span></div><div class="small mut">${p.y} años de experiencia</div></div>
          <div class="op"><span>Presupuesto</span><b class="price">${money(o.precio)}</b></div></div>
-       <div class="meta">${plusBadge(p)}${matBadge(p)}<span class="tag v">${ico('shield')} Identidad verificada</span></div>
+       <div class="meta">${plusBadge(p)}${idBadge(p)}${matBadge(p)}</div>
        <ul class="odet"><li>${ico('cal')}<span>Primer turno</span><b>${esc(o.slots && o.slots.length ? slotLabel(o.slots[0]) : o.when)}</b></li>
          ${p.vis ? `<li>${ico('home')}<span>Visita</span><b>${money(p.vis)}${p.visDesc ? ' · se descuenta' : ''}</b></li>` : ''}
          ${(o.inc || []).length ? `<li class="oinc">${ico('check')}<span>Incluye</span><div>${o.inc.map(x => `<span class="tag v">${esc(x)}</span>`).join('')}</div></li>` : ''}</ul>
@@ -2829,7 +2830,7 @@ ACT.prof = id => {
   const p = provInfo(id);
   sheet(`<div class="top2" style="display:flex;gap:16px;align-items:center">${avatar(p.n, p.foto, 'lg')}<div><h2 style="margin:0">${esc(p.n)}</h2><span class="mut">${esc(p.r)} · ${esc(p.z || 'CABA')}</span></div></div>
    ${p.bio ? `<p class="bio">${esc(p.bio)}</p>` : ''}
-   <div class="meta" style="margin:16px 0">${plusBadge(p)}<span class="tag v">${ico('shield')} DNI verificado (RENAPER)</span>${p.m ? `<span class="tag mat">${ico('shield')} Matriculado · ${esc(p.m)}</span>` : `<span class="tag">Sin matrícula (no es obligatoria en ${esc((p.r || '').toLowerCase())})</span>`}</div>
+   <div class="meta" style="margin:16px 0">${plusBadge(p)}${idBadge(p)}${p.m ? `<span class="tag mat">Matrícula declarada · ${esc(p.m)}</span>` : `<span class="tag">Sin matrícula (no es obligatoria en ${esc((p.r || '').toLowerCase())})</span>`}</div>
    <div class="stat"><div class="card"><b>${typeof p.s === 'number' ? String(p.s).replace('.', ',') : '—'}</b><span>${p.v} reseñas</span></div><div class="card"><b class="num">${p.y}</b><span>años de experiencia</span></div></div>
    <p class="mut small" style="margin:12px 0">${esc(p.resp || '')}${p.hor ? ' · ' + esc(p.hor) : ''}</p>
    ${p.vis || p.min || p.radio ? `<div class="card conds">${p.vis ? `<div><span>Visita</span><b class="num">${money(p.vis)}</b>${p.visDesc ? '<small>Se descuenta si hace el trabajo</small>' : ''}</div>` : ''}${p.min ? `<div><span>Trabajo mínimo</span><b class="num">${money(p.min)}</b></div>` : ''}${p.radio ? `<div><span>Trabaja</span><b>${esc(p.radio)}</b></div>` : ''}</div>` : ''}
@@ -2839,7 +2840,10 @@ ACT.prof = id => {
    <button class="btn g w" style="margin-top:16px" data-a="close">Cerrar</button>`);
 };
 // Insignias y reseñas con respuesta
-const matBadge = p => p.m ? `<span class="tag mat">${ico('shield')} Matriculado</span>` : '';
+// La matrícula la escribe el profesional: se muestra como "declarada" porque todavía nadie la controla
+const matBadge = p => p.m ? '<span class="tag mat">Matrícula declarada</span>' : '';
+const verificado = p => !!(p && p.verif && p.verif.e === 'ok');
+const idBadge = p => verificado(p) || PROVS.includes(p) ? `<span class="tag v">${ico('shield')} Identidad verificada</span>` : '<span class="tag">Identidad sin verificar</span>';
 const plusBadge = p => p.plus ? `<span class="tag plus">${MARK} HandyGo+</span>` : '';
 const revHTML = rev => (rev || []).length ? rev.map(([n, c, s, r]) => `<div class="review"><span class="stars">${'★'.repeat(s)}</span> <b>${esc(n)}</b>${c ? `<div class="small mut">${esc(c)}</div>` : ''}${r ? `<div class="reply"><b>Respuesta del profesional</b>${esc(r)}</div>` : ''}</div>`).join('') : '<span class="mut small">Todavía no tiene reseñas.</span>';
 const INCLUYE = ['Materiales incluidos', 'Garantía de 30 días', 'Prueba de funcionamiento', 'Limpieza al terminar'];
@@ -2930,7 +2934,7 @@ function compareHTML(j, B) {
     ${row('Calificación', (o, p) => typeof p.s === 'number' ? '★ ' + String(p.s).replace('.', ',') : 'Nuevo', 'cal')}
     ${row('Reseñas', (o, p) => `<span class="num">${p.v}</span>`)}
     ${row('Experiencia', (o, p) => `${p.y} años`)}
-    ${row('Matrícula', (o, p) => p.m ? '✓ Matriculado' : 'No requiere')}
+    ${row('Matrícula', (o, p) => p.m ? 'Declarada' : 'No requiere')}
     ${row('Incluye', o => (o.inc || []).length ? esc(o.inc.join(', ')) : '—')}
     ${row('Primer turno', o => esc(o.slots && o.slots.length ? slotLabel(o.slots[0]) : o.when), 'turno')}
     ${row('Responde', (o, p) => esc((p.resp || '').replace('Responde en ', '')))}
@@ -3056,7 +3060,7 @@ function vNeg() {
     ${item('agenda', 'n_agenda', 'cal', 'Agenda', tur ? `${tur} turno${tur === 1 ? '' : 's'} confirmado${tur === 1 ? '' : 's'}` : 'Tus turnos y tu disponibilidad', tur ? `<span class="cnt num">${tur}</span>` : '')}
     ${item('precios', 'n_precios', 'box', 'Precios y condiciones', p.vis || p.min ? [p.vis ? `Visita ${money(p.vis)}` : '', p.min ? `Mínimo ${money(p.min)}` : ''].filter(Boolean).join(' · ') : 'Visita, trabajo mínimo y qué incluís')}
     ${item('resenas', 'n_resenas', 'star', 'Reseñas', p.rev.length ? `${String(avg(p)).replace('.', ',')} ★ · ${p.rev.length} reseña${p.rev.length === 1 ? '' : 's'}` : 'Lo que opinan tus clientes', sinResp ? `<span class="cnt num">${sinResp}</span>` : '')}
-    ${item('plus', 'n_plus', 'star', 'HandyGo+', p.plus ? 'Activo · aparecés primero y sello de verificado' : 'Aparecé primero y sumá el sello de verificado', p.plus ? '<span class="tag plus">Activo</span>' : '')}
+    ${item('plus', 'n_plus', 'star', 'HandyGo+', p.plus ? 'Activo · aparecés primero y sello HandyGo+' : 'Aparecé primero y sumá el sello HandyGo+', p.plus ? '<span class="tag plus">Activo</span>' : '')}
    </div>`);
 }
 ACT.neg = v => { NEXT_ANIM = 'right'; V.tab = 'neg'; V.neg = v; V.job = null; render(); };
@@ -3102,10 +3106,10 @@ function vResenas() {
 function plusBody() {
   const u = me(), on = !!u.plus;
   const li = (ic, t, d) => `<li><span class="wi">${ico(ic)}</span><div><b>${t}</b><span class="small mut">${d}</span></div></li>`;
-  return `${on ? `<div class="card" style="margin-top:16px;background:var(--priSoft);box-shadow:none"><b>Tu suscripción está activa.</b><div class="small mut">Ya aparecés primero y tenés el sello de verificado de HandyGo.</div></div>` : ''}
+  return `${on ? `<div class="card" style="margin-top:16px;background:var(--priSoft);box-shadow:none"><b>Tu suscripción está activa.</b><div class="small mut">Ya aparecés primero y tenés el sello HandyGo+.</div></div>` : ''}
     <ul class="whylist" style="margin-top:16px">
       ${li('inbox', 'Aparecés primero', 'Cuando un cliente compara presupuestos, el tuyo se muestra arriba de todo.')}
-      ${li('shield', 'Sello de verificado de HandyGo', 'Tu perfil y tus presupuestos se muestran con el sello HandyGo+.')}
+      ${li('shield', 'Sello HandyGo+', 'Tu perfil y tus presupuestos se muestran con la insignia HandyGo+.')}
     </ul>
     <p class="hint">Suscripción mensual. HandyGo no cobra comisión por tus trabajos: lo que cobrás es todo tuyo.</p>
     ${on ? `<button class="btn g w" style="margin-top:16px" data-a="plusOff">Dar de baja</button>` : `<button class="btn p w" style="margin-top:16px" data-a="plusOn">Probar 30 días gratis</button><p class="hint" style="text-align:center">Podés darte de baja cuando quieras.</p>`}`;
@@ -3133,13 +3137,53 @@ function perfilChecks(u) {
     ['oficio', matReq ? 'Matrícula' : 'Experiencia y zona', matReq ? !!u.mat : !!u.anios, matReq ? `Obligatoria para ${u.rubro.toLowerCase()}.` : 'Años de experiencia y hasta dónde vas.'],
     ['neg:precios', 'Precios y condiciones', !!(u.vis || u.min), 'Visita y trabajo mínimo.']];
 }
+/* ---------- verificación de identidad ----------
+   La hace un servicio externo a través de /api/verificar. El sello solo lo puede poner el servidor. */
+let VERIF = null, VERIF_REQ = null;   // {activa, estado, motivo}
+const VERIF_MSG = {nombre_distinto:'El nombre de tu perfil no coincide con el del DNI. Corregilo en “Foto y datos” y probá de nuevo.', documento_repetido:'Ese DNI ya está verificado en otra cuenta.',
+  sin_documento:'No pudimos leer un DNI argentino. Probá de nuevo con buena luz.', vencida:'La verificación quedó sin terminar. Podés empezarla de nuevo.', rechazada:'No pudimos confirmar tu identidad. Podés intentarlo de nuevo.'};
+async function pedirVerif(accion) {
+  const r = await apiFetch('/api/verificar', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({accion})});
+  const d = await r.json().catch(() => ({})); if (!r.ok || !d.ok) throw new Error(d.error || 'servicio'); return d;
+}
+function cargarVerif() {
+  if (!CLOUD || !DB.cur || DB.cur.t !== 'p' || verificado(me())) return Promise.resolve();
+  return VERIF_REQ || (VERIF_REQ = (async () => {
+    const id = DB.cur.id;
+    try {
+      const d = await pedirVerif('estado'); if (!DB.cur || DB.cur.id !== id) return;
+      VERIF = d;
+      if (d.estado === 'ok') { const u = me(); u.verif = {e:'ok'}; const s = SNAP.me && JSON.parse(SNAP.me); if (s) { s.verif = u.verif; SNAP.me = JSON.stringify(s); } }
+    } catch (e) { if (DB.cur && DB.cur.id === id) VERIF = {error:true}; }
+    finally { VERIF_REQ = null; }
+    if (!DB.cur || !$('#verifCard')) return;
+    if (verificado(me())) softRender(); else $('#verifCard').outerHTML = verifCard(me());
+  })());
+}
+function verifCard(u) {
+  if (!CLOUD || verificado(u)) return '';
+  const caja = (t, d, b, a = 'verificar') => `<div class="card" id="verifCard" style="margin-top:16px"><b>${t}</b><div class="small mut">${d}</div>${b ? `<button class="btn ${a === 'verificar' ? 'p ' : ''}w" style="margin-top:12px" data-a="${a}">${b}</button>` : ''}</div>`;
+  if (!VERIF) { setTimeout(cargarVerif, 0); return caja('Verificación de identidad', 'Consultando…'); }
+  if (VERIF.error) return caja('Verificación de identidad', 'No pudimos consultarla.', 'Reintentar', 'verifOtra');
+  if (!VERIF.activa) return caja('Verificación de identidad', 'Todavía no está disponible. Mientras tanto, tu perfil figura como “sin verificar”.');
+  if (VERIF.estado === 'pendiente') return caja('Verificación en proceso', 'Si ya la terminaste, tocá “Actualizar”. Si la dejaste por la mitad, empezala de nuevo.', 'Empezar de nuevo').replace(/<\/div>$/, '<button class="btn w" style="margin-top:8px" data-a="verifOtra">Actualizar</button></div>');
+  if (VERIF.estado === 'rechazada') return caja('No se pudo verificar', VERIF_MSG[VERIF.motivo] || VERIF_MSG.rechazada, 'Intentar de nuevo');
+  return caja('Verificá tu identidad', 'Con tu DNI y una selfie. Es automático y tus clientes van a ver el sello.', 'Verificar con mi DNI');
+}
+ACT.verifOtra = () => { VERIF = null; render(); };
+ACT.verificar = async (v, btn) => {
+  const done = busy(btn, 'Abriendo…');
+  try { const d = await pedirVerif('iniciar'); if (d.url) { location.href = d.url; return; } VERIF = d; render(); }
+  catch (e) { done(); toast(e.message === 'limite' ? 'Llegaste al máximo de intentos por hoy. Probá mañana.' : e.message === 'ya_verificado' ? 'Tu identidad ya está verificada.' : 'No pudimos abrir la verificación. Probá de nuevo.'); }
+};
 function vPerProv() {
   const u = me(), ch = perfilChecks(u), ok = ch.filter(x => x[2]).length, pct = Math.round(ok / ch.length * 100), port = u.port || [], txt = u.portTxt || [];
   const fin = DB.jobs.filter(j => j.prov === u.id && j.estado === 'finalizado').length, prom = avg(u);
   const sec = (k, img, fb, t, d) => `<button class="card casaitem" data-a="editSec" data-v="${k}">${catImg(img, fb, 'sm')}<span class="ct"><b>${t}</b><span class="small mut">${d}</span></span>${ico('back').replace('<svg', '<svg class="go"')}</button>`;
   const head = (t, k) => `<div class="row" style="justify-content:space-between;align-items:baseline;margin-bottom:8px"><h3 class="sh" style="margin:0">${t}</h3><button class="textlink" data-a="editSec" data-v="${k}">Editar</button></div>`;
   view(`<div style="display:flex;gap:16px;align-items:center">${avatar(u.nombre, u.foto, 'lg', 'background:var(--acc);color:var(--accInk)')}<div style="min-width:0;flex:1"><h2 style="margin:0">${esc(u.nombre)}</h2><span class="mut small">${esc(u.rubro)} · ${esc(u.zona)}</span></div></div>
-   <div class="meta" style="margin:12px 0 0"><span class="tag v">${ico('shield')} Identidad verificada</span>${u.mat ? `<span class="tag b">Matrícula ${esc(u.mat)}</span>` : ''}${plusBadge(u)}</div>
+   <div class="meta" style="margin:12px 0 0">${idBadge(u)}${u.mat ? `<span class="tag b">Matrícula ${esc(u.mat)}</span>` : ''}${plusBadge(u)}</div>
+   ${verifCard(u)}
    <div class="card switch" style="margin-top:16px"><div><b>Disponible para pedidos</b><div class="small mut">${u.on ? 'Te llegan pedidos nuevos de tu zona' : 'No te llegan pedidos nuevos'}</div></div><button class="tg ${u.on ? 'on' : ''}" data-a="tog" aria-pressed="${u.on}" aria-label="Disponible"></button></div>
    ${pct < 100 ? `<div class="card armado" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>Tu perfil está al ${pct}%</b><span class="small mut">${ok} de ${ch.length}</span></div><span class="gprog" style="margin:8px 0 12px"><i style="width:${pct}%"></i></span>
      <ul class="todo">${ch.filter(x => !x[2]).map(([k, t, , d]) => `<li><button data-a="editSec" data-v="${k}"><span class="tb"></span><span class="ct"><b>${t}</b><span class="small mut">${d}</span></span>${ico('back').replace('<svg', '<svg class="go"')}</button></li>`).join('')}</ul></div>` : ''}
@@ -3176,12 +3220,12 @@ ACT.verFoto = v => {
 };
 function vEditProv() {
   const u = me(), k = V.edit, keep = (id, d) => { const el = $('#' + id); return el ? el.value : d; };
-  const inp = (id, l, v, t = 'text', ph = '', hint = '') => `<label class="f" for="${id}">${l}<input id="${id}" type="${t}" value="${esc(v)}" placeholder="${esc(ph)}" autocomplete="off">${hint ? `<span class="hint">${hint}</span>` : ''}</label>`;
+  const inp = (id, l, v, t = 'text', ph = '', hint = '') => `<label class="f" for="${id}">${l}<input id="${id}" type="${t}" value="${esc(v)}" placeholder="${esc(ph)}" autocomplete="off"${id === 'e_nombre' && verificado(u) ? ' readonly' : ''}>${hint ? `<span class="hint">${hint}</span>` : ''}</label>`;
   const head = (t, h) => `${perBackBtn()}<h2 style="margin:12px 0 12px">${t}</h2>${h ? handySays(h) : ''}<div class="stack" style="margin-top:16px">`;
   const foot = `<div class="err" id="err" role="alert"></div><button class="btn p w" data-a="saveSec">Guardar</button></div>`;
   if (k === 'datos') return view(`${head('Foto y datos', '')}
     ${fotoPicker('editFoto', 'edit', EDIT.foto)}
-    ${inp('e_nombre', 'Nombre y apellido', keep('e_nombre', u.nombre))}
+    ${inp('e_nombre', 'Nombre y apellido', keep('e_nombre', u.nombre), 'text', '', verificado(u) ? 'Es el de tu identidad verificada: no se puede cambiar.' : '')}
     ${inp('e_usuario', 'Nombre de usuario', keep('e_usuario', u.usuario || ''), 'text', 'Ej: juan.plomero', 'Para ingresar sin el mail')}
     ${inp('e_tel', 'Celular', keep('e_tel', u.tel || ''), 'tel', '11 2345 6789', 'Solo lo ve el cliente cuando confirma un trabajo, para coordinar.')}
     ${inp('e_zona', 'Barrio o zona donde trabajás', keep('e_zona', u.zona))}${foot}`);
@@ -3398,11 +3442,11 @@ function vEdit() {
   const cur = {nombre:keep('e_nombre') ?? u.nombre, usuario:keep('e_usuario') ?? (u.usuario || ''), tel:keep('e_tel') ?? (u.tel || ''), zona:keep('e_zona') ?? u.zona, dir:keep('e_dir') ?? (u.dir || ''),
     bio:keep('e_bio') ?? (u.bio || ''), esp:keep('e_esp') ?? (u.esp || []).join(', '), hor:keep('e_hor') ?? (u.hor || ''), mat:keep('e_mat') ?? (u.mat || ''), anios:keep('e_anios') ?? (u.anios || ''),
     radio:keep('e_radio') ?? (u.radio || 'Hasta 5 km'), min:keep('e_min') ?? (u.min || ''), vis:keep('e_vis') ?? (u.vis || ''), visDesc:$('#e_visd') ? $('#e_visd').checked : !!u.visDesc};
-  const inp = (id, l, v, t = 'text', ph = '', hint = '') => `<label class="f" for="${id}">${l}<input id="${id}" type="${t}" value="${esc(v)}" placeholder="${esc(ph)}" autocomplete="off">${hint ? `<span class="hint">${hint}</span>` : ''}</label>`;
+  const inp = (id, l, v, t = 'text', ph = '', hint = '') => `<label class="f" for="${id}">${l}<input id="${id}" type="${t}" value="${esc(v)}" placeholder="${esc(ph)}" autocomplete="off"${id === 'e_nombre' && verificado(u) ? ' readonly' : ''}>${hint ? `<span class="hint">${hint}</span>` : ''}</label>`;
   view(`<button class="back" data-a="cancelEdit">${ico('back')} Perfil</button>
    <div class="stack" style="margin-top:16px">
     ${fotoPicker('editFoto', 'edit', EDIT.foto)}
-    ${inp('e_nombre', 'Nombre y apellido', cur.nombre)}
+    ${inp('e_nombre', 'Nombre y apellido', cur.nombre, 'text', '', verificado(u) ? 'Es el de tu identidad verificada: no se puede cambiar.' : '')}
     ${inp('e_usuario', 'Nombre de usuario', cur.usuario, 'text', 'Ej: sofi.martinez', 'Para ingresar sin el mail')}
     ${inp('e_tel', 'Celular (opcional)', cur.tel, 'tel', '11 2345 6789', 'Solo lo ve el profesional cuando confirmás un trabajo, para coordinar.')}
     ${inp('e_zona', p ? 'Zona donde trabajás' : 'Barrio', cur.zona)}
@@ -3460,7 +3504,7 @@ ACT.legal = () => sheet(`<span class="eyebrow">Versión ${LEGAL_V}</span><h2>Té
   <p>Cada problema distinto usa una consulta. Las consultas no son reembolsables ni se pueden transferir a otra cuenta.</p>
   <h3>Cómo se sostiene HandyGo</h3>
   <ul><li>Consultas: las primeras 3 son gratis y podés sumar más viendo un anuncio.</li>
-  <li>HandyGo+, una suscripción mensual opcional: para usuarios, con consultas ilimitadas y sin publicidad; para profesionales, para aparecer primero y sumar el sello de verificado.</li>
+  <li>HandyGo+, una suscripción mensual opcional: para usuarios, con consultas ilimitadas y sin publicidad; para profesionales, para aparecer primero y sumar el sello HandyGo+.</li>
   <li>Comercios y ferreterías adheridos, que se destacan en el mapa con el sello de HandyGo.</li>
   <li>Marcas de herramientas adheridas, que aparecen como recomendadas por Handy.</li>
   <li>Anuncios de comercios, siempre marcados como “Publicidad”.</li>
@@ -3655,7 +3699,7 @@ async function cloudSync() {
   if (bad.length) {
     console.warn('Sincronización:', bad.map(r => r.error));
     if (navigator.onLine === false || bad.some(r => /fetch|network|Failed/i.test(String((r.error && r.error.message) || r.error)))) { undo.forEach(f => f()); if (UNDO_ME) UNDO_ME(); netUI(); }
-    else toast('No se pudo guardar un cambio. Intentá de nuevo.');
+    else toast(bad.some(r => /falta_verificar/.test(String(r.error && r.error.message))) ? 'Verificá tu identidad en tu perfil para mandar presupuestos.' : 'No se pudo guardar un cambio. Intentá de nuevo.');
   }
   UNDO_ME = null;
 }
@@ -3685,8 +3729,7 @@ async function cloudRegister(d, btn) {
   if (REG.foto) { me().foto = await upPhoto(REG.foto); }
   if (REG.t === 'p') seedProvJobs(me());
   save();
-  if (REG.t === 'p') { view(`<div class="empty" style="padding-top:80px">${ico('shield')}<h2>Revisando tu perfil…</h2><p>Validamos tu identidad${d.mat ? ' y tu matrícula' : ''}.</p></div>`); setTimeout(enter, 1500); }
-  else enter();
+  enter();
 }
 async function cloudLogin(mail, pass, btn) {
   const done = busy(btn, 'Ingresando…');
@@ -3730,7 +3773,7 @@ async function cloudDemo(v) {
 }
 async function cloudLogout() {
   try { if (RT) SB.removeChannel(RT); RT = null; await SB.auth.signOut(); } catch (e) {}
-  DB = {users:[], provs:[], jobs:[], cur:null}; SNAP = {jobs:{}, me:null}; CH = null; chatEl = null; welcome();
+  VERIF = null; DB = {users:[], provs:[], jobs:[], cur:null}; SNAP = {jobs:{}, me:null}; CH = null; chatEl = null; welcome();
 }
 
 /* ---------- sin conexión ---------- */
@@ -3771,7 +3814,11 @@ async function boot() {
     await SB_P;
     const { data:{ session } } = await SB.auth.getSession();
     if (recovery && session) { history.replaceState(null, '', location.pathname); return vNewPass(); }
-    if (session && await cloudLoad()) return enter();
+    if (session && await cloudLoad()) {
+      const vuelve = /[?&]verif=1\b/.test(location.search); if (vuelve) history.replaceState(null, '', location.pathname);
+      enter(); if (vuelve && DB.cur.t === 'p' && !TOUR_ON) ACT.tab('per');   // vuelve de verificar su identidad
+      return;
+    }
   } catch (e) { console.warn('Nube:', e); if (!CLOUD) return render(); }
   welcome();
 }

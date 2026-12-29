@@ -55,7 +55,20 @@ Creá una clave en **console.groq.com/keys** y agregala en Vercel como `GROQ_API
   3. Guía → *“No pude, quiero un profesional”* → orden de caso → presupuestos → chat → reseña.
 - **Perfil → Reiniciar el prototipo** borra todo para empezar de cero.
 - Los datos se guardan en el navegador de cada dispositivo (es un prototipo, no hay base de datos).
-- Pagos, verificación con RENAPER, anuncios y presupuestos de prestadores están **simulados**.
+- Pagos, anuncios y presupuestos de prestadores están **simulados**.
 
 ## Datos que conviene saber
 - En el plan gratuito de Gemini, Google puede usar lo que se envía para mejorar sus productos: no cargues datos personales reales en la demo.
+
+
+## Verificación automática de identidad
+El profesional se verifica con DNI y selfie desde su perfil, sin que nadie tenga que aprobarlo a mano. Mientras no esté configurada, figura como "Identidad sin verificar".
+
+1. En Supabase, ejecutar `supabase/verificacion.sql`.
+2. Crear una cuenta en Didit y armar un flujo con documento, selfie y la validación de RENAPER para Argentina.
+3. En Vercel, agregar `DIDIT_API_KEY` y `DIDIT_WORKFLOW_ID` (`LOGIN_SECRET` ya se usa para el ingreso) y volver a publicar.
+4. En Didit, poner como webhook `https://TU-DOMINIO/api/verificar-aviso`.
+5. Cuando funcione, para que solo los verificados manden presupuestos:
+   `update privado.config set valor = 'si' where clave = 'exigir_verificacion';`
+
+La matrícula se muestra como "declarada": todavía no se controla sola.
