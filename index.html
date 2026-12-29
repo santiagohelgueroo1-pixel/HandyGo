@@ -879,11 +879,12 @@ button.cifra{display:block;width:100%;border:0;background:none;padding:0;text-al
 .splash h1{font-size:44px}
 .splash .slogan{color:#fff;font-size:16px}
 .odet li{grid-template-columns:20px 96px 1fr}
+.splash .escena circle:first-child{transform:translateX(-56px)}
 .vidrio .av{background:#E3F0E5;color:#26573F}
 @media (max-width:359px){
   .portada .n{font-size:36px}
-  .splash .escena circle{display:none}
-  .offer2{padding:16px}
+  .escena circle:first-child{display:none}
+  .offer2{padding:16px;grid-template-columns:minmax(0,1fr)}
   .offer2 .oh{flex-wrap:wrap}.offer2 .oh .op{flex:1 0 100%;display:flex;align-items:baseline;justify-content:space-between}
   .offers{grid-template-columns:minmax(0,1fr)}
 }
