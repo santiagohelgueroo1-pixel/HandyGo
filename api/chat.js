@@ -239,6 +239,7 @@ async function diagnose(req, res) {
   return res.status(200).send(JSON.stringify(out, null, 2));
 }
 
+const PELIGRO = /garrafa|monóxido|(cañer[ií]a|conexi[oó]n|manguera|flexible|regulador|v[aá]lvula|p[eé]rdida|fuga|olor) (de|del|a) gas|(abr|desarm|desmont|sac)[a-záéí]* (la tapa del |el )?(tablero|calef[oó]n|termotanque|calefactor)|cables? pelados?|(empalm|conect|pel|un)[aáeé][a-z]* (los |el |un |dos )?cables?/;
 function normalize(text, ids) {
   // (si hay riesgo, los pasos se descartan más abajo)
   let o = {};
@@ -265,7 +266,14 @@ function normalize(text, ids) {
     mientras_tanto: Array.isArray(o.mientras_tanto) ? o.mientras_tanto.filter(x => typeof x === 'string' && x.trim()).slice(0, 3).map(x => x.slice(0, 160)) : [],
     ir_a: DESTINOS.includes(o.ir_a) ? o.ir_a : null
   };
+  // Freno del servidor: aunque convenzan a la IA, nunca salen pasos propios sobre gas, tablero o cableado
+  if (out.estado === 'guiar' && !out.tutorial && (out.rubro === 'Gas' || PELIGRO.test([out.caso, out.diagnostico, ...out.pasos].join(' ').toLowerCase()))) {
+    out.estado = 'derivar'; out.riesgo = true;
+    out.mensaje = 'Por seguridad, esto lo tiene que ver un profesional matriculado. No lo desarmes ni lo toques.';
+  }
   if (out.estado !== 'derivar') out.mientras_tanto = [];
   if (out.riesgo || out.estado === 'derivar') { out.pasos = []; out.materiales = []; out.glosario = []; out.piezas = []; }
   return out;
 }
+
+module.exports.normalize = normalize;

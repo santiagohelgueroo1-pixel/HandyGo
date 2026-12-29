@@ -3,6 +3,7 @@
 // e inicia la sesión en Supabase. El mail nunca llega al teléfono de quien intenta entrar.
 // Variables en Vercel: SUPABASE_URL, SUPABASE_ANON_KEY, LOGIN_SECRET
 
+const crypto = require('crypto');
 const { origenValido } = require('./_seguridad');
 
 // Límite de intentos por conexión: 10 por minuto
@@ -42,6 +43,15 @@ module.exports = async (req, res) => {
 
   const malo = () => res.status(401).json({ ok: false, error: 'credenciales' });
   try {
+    // Límite por cuenta y por conexión, guardado en la base (login_permitido, de supabase/seguridad.sql)
+    const huella = t => crypto.createHmac('sha256', secreto).update(t).digest('hex');
+    const lim = await fetch(url + '/rest/v1/rpc/login_permitido', {
+      method: 'POST', headers: { apikey: anon, Authorization: 'Bearer ' + anon, 'content-type': 'application/json' },
+      body: JSON.stringify({ p_secreto: secreto, p_cuenta: huella(normTel(ident) || ident.toLowerCase()), p_ip: huella(ip) }), signal: AbortSignal.timeout(6000)
+    });
+    if (lim.ok) { if ((await lim.json()) === false) return res.status(429).json({ ok: false, error: 'limite' }); }
+    else if (lim.status !== 404) console.error('login_permitido:', lim.status);
+
     let email = ident.includes('@') ? ident.toLowerCase() : '';
     if (!email) {
       const clave = normTel(ident) || ident.toLowerCase();

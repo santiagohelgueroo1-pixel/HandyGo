@@ -72,3 +72,8 @@ El profesional se verifica con DNI y selfie desde su perfil, sin que nadie tenga
    `update privado.config set valor = 'si' where clave = 'exigir_verificacion';`
 
 La matrícula se muestra como "declarada": todavía no se controla sola.
+
+## Seguridad
+`supabase/seguridad.sql` protege los datos de los perfiles, HandyGo+, las consultas, los pedidos, las reseñas, las fotos y el ingreso.
+Orden para publicar: primero la app, después `supabase/verificacion.sql` y `supabase/seguridad.sql` en Supabase.
+HandyGo+ queda en "Próximamente" hasta conectar el cobro. En el modo local de demostración sigue funcionando como antes.

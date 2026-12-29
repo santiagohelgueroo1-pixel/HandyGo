@@ -1481,7 +1481,7 @@ ACT.reg = t => {
    ${field('nombre', 'Nombre y apellido', 'text', 'Ej: Sofía Martínez')}
    ${field('usuario', 'Nombre de usuario', 'text', 'Ej: sofi.martinez', 'Para ingresar sin el mail. De 3 a 20 letras o números, sin espacios (podés usar . y _)')}
    ${field('mail', 'Mail', 'email', 'vos@mail.com')}
-   ${field('pass', 'Contraseña', 'password', '', 'Mínimo 6 caracteres')}
+   ${field('pass', 'Contraseña', 'password', '', 'Mínimo 8 caracteres')}
    ${field('zona', p ? 'Zona donde trabajás' : 'Barrio', 'text', 'Ej: Almagro, CABA', 'Por ahora HandyGo funciona solo en CABA')}
    ${p ? '<div class="err" id="err1" role="alert"></div><button class="btn p w" data-a="regNext">Siguiente</button>' : ''}
    </div>
@@ -1502,7 +1502,7 @@ async function checkCuenta(val) {
   if (!val('nombre') || !val('zona')) return 'Completá tu nombre y tu zona.';
   if (!USU_RE.test(usu)) return 'Revisá el nombre de usuario: de 3 a 20 letras o números, sin espacios ni acentos (podés usar . y _).';
   if (!/^\S+@\S+\.\S+$/.test(val('mail'))) return 'Revisá el mail: tiene que tener el formato nombre@dominio.com.';
-  if (val('pass').length < 6) return 'La contraseña necesita al menos 6 caracteres.';
+  if (val('pass').length < 8) return 'La contraseña necesita al menos 8 caracteres.';
   try { const d = await libre(usu, null); if (!d.usuario) return 'Ese nombre de usuario ya existe. Probá con otro.'; }
   catch (e) { return 'No pudimos conectarnos. Revisá tu conexión e intentá de nuevo.'; }
   return '';
@@ -1588,12 +1588,12 @@ ACT.sendReset = async (v, btn) => {
 function vNewPass() {
   $('#top').hidden = true; $('#nav').hidden = true;
   view(`<div class="ahead"><div class="ar">${MARK}<div><h2>Nueva contraseña</h2><p>Elegí una contraseña nueva para tu cuenta.</p></div></div></div>
-   <div class="stack">${field('np1', 'Contraseña nueva', 'password', '', 'Mínimo 6 caracteres')}${field('np2', 'Repetila', 'password')}
+   <div class="stack">${field('np1', 'Contraseña nueva', 'password', '', 'Mínimo 8 caracteres')}${field('np2', 'Repetila', 'password')}
    <div class="err" id="err" role="alert"></div><button class="btn p w" data-a="savePass">Guardar contraseña</button></div>`);
 }
 ACT.savePass = async (v, btn) => {
   const a = $('#np1').value, b = $('#np2').value;
-  if (a.length < 6) { $('#err').textContent = 'La contraseña necesita al menos 6 caracteres.'; return; }
+  if (a.length < 8) { $('#err').textContent = 'La contraseña necesita al menos 8 caracteres.'; return; }
   if (a !== b) { $('#err').textContent = 'Las dos contraseñas no coinciden.'; return; }
   const done = busy(btn, 'Guardando…'); const { error } = await SB.auth.updateUser({password:a}); done();
   if (error) { $('#err').textContent = authError(error); return; }
@@ -1900,6 +1900,8 @@ async function greet() {
   chips([['No sé cómo explicarlo', () => { say('No sé cómo explicarlo', 'u'); themeChips(); }], ['Tengo una duda de la app', () => { say('Tengo una duda de la app', 'u'); say('Dale, preguntame lo que quieras: dónde está algo, cómo funcionan las consultas, cómo pedir un profesional… Esas preguntas no gastan consultas.'); }]]);
 }
 ACT.newCase = () => { GREET_TOKEN++; LOG().innerHTML = ''; newCase(); clearPic(); if (AI_OK === false) { AI_OK = null; setMode(); } greet(); };
+// Con cuentas reales HandyGo+ lo activa el cobro, desde el servidor
+const PRONTO = '<button class="btn w" style="margin-top:12px" disabled>Próximamente</button>';
 ACT.credits = () => {
   const u = me();
   const li = (ic, t, d) => `<li><span class="wi">${ico(ic)}</span><div><b>${t}</b><span class="small mut">${d}</span></div></li>`;
@@ -1915,11 +1917,11 @@ ACT.credits = () => {
    <div class="card" style="margin-top:16px;box-shadow:none;background:var(--priSoft)">
     <div style="display:flex;gap:8px;align-items:center"><span class="tag plus">${MARK} HandyGo+</span><span class="small mut">Suscripción mensual</span></div>
     <ul class="whylist" style="margin-top:12px">${li('chat', 'Consultas ilimitadas', 'Contale a Handy todos los problemas que quieras.')}${li('eye', 'Sin publicidad', 'No ves anuncios en ninguna parte de la app.')}</ul>
-    <button class="btn p w" style="margin-top:12px" data-a="uPlusOn">Probar 30 días gratis</button>
-    <p class="hint" style="text-align:center">Podés darte de baja cuando quieras.</p>
+    ${CLOUD ? PRONTO : `<button class="btn p w" style="margin-top:12px" data-a="uPlusOn">Probar 30 días gratis</button>
+    <p class="hint" style="text-align:center">Podés darte de baja cuando quieras.</p>`}
    </div>`);
 };
-ACT.uPlusOn = () => { const u = me(); u.plus = true; u.plusDesde = Date.now(); save(); closeSheet(); toast('¡Listo! Ya tenés HandyGo+'); render(); };
+ACT.uPlusOn = () => { if (CLOUD) return; const u = me(); u.plus = true; u.plusDesde = Date.now(); save(); closeSheet(); toast('¡Listo! Ya tenés HandyGo+'); render(); };
 ACT.uPlusOff = () => { const u = me(); u.plus = false; save(); closeSheet(); toast('Diste de baja HandyGo+'); render(); };
 ACT.watchAd = () => {
   closeSheet();
@@ -2917,7 +2919,7 @@ ACT.confAcc = () => {
 };
 ACT.stage = k => {
   const j = DB.jobs.find(x => x.id === V.job); advance(j.id, +k);
-  if (+k === 3 && j.uid === 'demo') setTimeout(() => { const p = me(); if (p && p.rev) { const rv = {s:5, from:first(j.un), c:'Muy prolijo y puntual. Lo recomiendo.'}; p.rev.push(rv); j.review = {s:5, c:rv.c}; if (CLOUD) { SNAP.me = JSON.stringify(p); SB.rpc('add_review', {p_prov:p.id, p_rev:rv}); } save(); toast(first(j.un) + ' te dejó una reseña de 5 estrellas'); if (V.tab === 'per' || V.job === j.id) render(); } }, 3500);
+  if (+k === 3 && j.uid === 'demo') setTimeout(() => { const p = me(); if (p && p.rev && (!CLOUD || /^(daniel|graciela)\.demo@handygo\.app$/.test(p.mail || ''))) { const rv = {s:5, from:first(j.un), c:'Muy prolijo y puntual. Lo recomiendo.'}; p.rev.push(rv); j.review = {s:5, c:rv.c}; if (CLOUD) { SNAP.me = JSON.stringify(p); SB.rpc('add_review', {p_prov:p.id, p_rev:rv}); } save(); toast(first(j.un) + ' te dejó una reseña de 5 estrellas'); if (V.tab === 'per' || V.job === j.id) render(); } }, 3500);
 };
 function bestOf(j) {
   const o = j.offers; if (o.length < 2) return {};
@@ -3112,13 +3114,13 @@ function plusBody() {
       ${li('shield', 'Sello HandyGo+', 'Tu perfil y tus presupuestos se muestran con la insignia HandyGo+.')}
     </ul>
     <p class="hint">Suscripción mensual. HandyGo no cobra comisión por tus trabajos: lo que cobrás es todo tuyo.</p>
-    ${on ? `<button class="btn g w" style="margin-top:16px" data-a="plusOff">Dar de baja</button>` : `<button class="btn p w" style="margin-top:16px" data-a="plusOn">Probar 30 días gratis</button><p class="hint" style="text-align:center">Podés darte de baja cuando quieras.</p>`}`;
+    ${on ? `<button class="btn g w" style="margin-top:16px" data-a="plusOff">Dar de baja</button>` : CLOUD ? PRONTO : `<button class="btn p w" style="margin-top:16px" data-a="plusOn">Probar 30 días gratis</button><p class="hint" style="text-align:center">Podés darte de baja cuando quieras.</p>`}`;
 }
 function vPlus() {
   view(`${negBackBtn()}<div style="display:flex;gap:12px;align-items:center;margin-top:12px">${catImg('n_plus', 'star', 'md')}<div><h2 style="margin:0">HandyGo+</h2><span class="mut small">Para profesionales que quieren crecer</span></div></div>${plusBody()}`);
 }
 ACT.plus = () => ACT.neg('plus');
-ACT.plusOn = () => { const u = me(); u.plus = true; u.plusDesde = Date.now(); save(); toast('¡Listo! Ya tenés HandyGo+'); render(); };
+ACT.plusOn = () => { if (CLOUD) return; const u = me(); u.plus = true; u.plusDesde = Date.now(); save(); toast('¡Listo! Ya tenés HandyGo+'); render(); };
 ACT.plusOff = () => { const u = me(); u.plus = false; save(); toast('Diste de baja HandyGo+'); render(); };
 /* ---------- Perfil del prestador ---------- */
 const ESP_SUG = {
@@ -3598,30 +3600,60 @@ function authError(e) {
   if (/invalid login/i.test(m)) return 'Los datos o la contraseña no coinciden. Revisalos e intentá de nuevo.';
   if (/not confirmed/i.test(m)) return 'Todavía no confirmaste tu mail. Buscá el mail de HandyGo (fijate en spam) y tocá el link.';
   if (/rate limit|too many/i.test(m)) return 'Hubo demasiados intentos seguidos. Esperá unos minutos y probá de nuevo.';
-  if (/password/i.test(m)) return 'La contraseña no es válida: usá al menos 6 caracteres.';
+  if (/password/i.test(m)) return 'La contraseña no es válida: usá al menos 8 caracteres.';
   return 'No pudimos conectarnos. Revisá tu conexión e intentá de nuevo.';
+}
+// Tu perfil se lee completo; los de los demás llegan sin datos privados (función perfiles_visibles de la base)
+async function traerPerfiles(ids, propio) {
+  const [mio, otros] = await Promise.all([propio ? SB.from('profiles').select('id,tipo,data').eq('id', propio) : {data:[], error:null}, SB.rpc('perfiles_visibles', ids ? {p_ids:ids} : {})]);
+  if (mio.error) return mio;
+  if (otros.error) {
+    if (otros.error.code !== 'PGRST202') return otros;
+    const q = SB.from('profiles').select('id,tipo,data'); return ids ? q.in('id', ids) : q;   // base sin actualizar
+  }
+  return {data:[...mio.data, ...otros.data], error:null};
+}
+// Lo que cargan otras cuentas se limpia al llegar: así nadie puede meter código en la pantalla de otro
+const ID_OK = /^[\w-]{1,40}$/, lista = x => Array.isArray(x) ? x : [], obj = x => x && typeof x === 'object' && !Array.isArray(x);
+const txt = x => typeof x === 'string' || typeof x === 'number' ? String(x) : '';
+function limpiarPerfil(o) {
+  if (o.anios !== undefined) o.anios = Math.max(0, Math.min(80, parseInt(o.anios, 10) || 0));
+  if (o.cr !== undefined) o.cr = parseInt(o.cr, 10) || 0;
+  if (o.rev !== undefined) o.rev = lista(o.rev).filter(obj).map(r => ({...r, s:Math.max(1, Math.min(5, Math.round(+r.s) || 5)), from:txt(r.from), c:txt(r.c)}));
+  ['esp', 'port', 'portTxt'].forEach(k => { if (o[k] !== undefined) o[k] = lista(o[k]).map(txt); });
+  if (o.nombre !== undefined) o.nombre = txt(o.nombre) || 'Sin nombre';
+  return o;
+}
+function limpiarPedido(j) {
+  if (!j || !ID_OK.test(j.id)) return null;
+  if (j.prov && !ID_OK.test(j.prov)) j.prov = null;
+  if (j.uid && !ID_OK.test(j.uid)) j.uid = null;
+  j.offers = lista(j.offers).filter(o => obj(o) && ID_OK.test(o.pid)).map(o => ({...o, precio:+o.precio || 0, msg:txt(o.msg), when:txt(o.when), slots:lista(o.slots).map(txt), inc:lista(o.inc).map(txt)}));
+  j.msgs = lista(j.msgs).filter(obj).map(m => ({...m, t:txt(m.t)}));
+  if (j.precio !== undefined) j.precio = +j.precio || 0;
+  return j;
 }
 async function cloudLoad() {
   const { data:{ session } } = await SB.auth.getSession(); const user = session && session.user; if (!user) return false;
-  const [pr, js] = await Promise.all([SB.from('profiles').select('id,tipo,data'), SB.from('jobs').select('id,data').order('updated_at', {ascending:false})]);
+  const [pr, js] = await Promise.all([traerPerfiles(null, user.id), SB.from('jobs').select('id,data').order('updated_at', {ascending:false})]);
   if (pr.error) throw pr.error; if (js.error) throw js.error;
   const mine = pr.data.find(x => x.id === user.id); if (!mine) throw new Error('Falta el perfil');
   DB = {users:[], provs:[], jobs:[], cur:{t:mine.tipo, id:user.id}};
   pr.data.forEach(addProfile);
-  DB.jobs = js.data.map(r => ({...r.data, id:r.id}));
+  DB.jobs = js.data.map(r => limpiarPedido({...r.data, id:r.id})).filter(Boolean);
   SNAP = {jobs:{}, me:null}; DB.jobs.forEach(snapJob); SNAP.me = JSON.stringify(me());
   subscribe();
   return true;
 }
 function addProfile(r) {
-  const o = {...r.data, id:r.id}; if (r.tipo === 'p') { o.rev = o.rev || []; o.agenda = o.agenda || defAgenda(); }
+  const o = limpiarPerfil({...r.data, id:r.id}); if (r.tipo === 'p') { o.rev = o.rev || []; o.agenda = o.agenda || defAgenda(); }
   const list = r.tipo === 'p' ? DB.provs : DB.users, i = list.findIndex(x => x.id === r.id);
   if (i >= 0) { if (r.id !== DB.cur.id) list[i] = o; } else list.push(o);
 }
 async function ensureProfiles(j) {
   const ids = [j.prov, ...(j.offers || []).map(o => o.pid), j.uid].filter(x => isUuid(x) && x !== DB.cur.id && ![...DB.users, ...DB.provs].some(p => p.id === x));
   if (!ids.length) return false;
-  const r = await SB.from('profiles').select('id,tipo,data').in('id', [...new Set(ids)]);
+  const r = await traerPerfiles([...new Set(ids)]);
   if (r.error || !r.data.length) return false; r.data.forEach(addProfile); return true;
 }
 function subscribe() {
@@ -3632,7 +3664,8 @@ function onJobChange(ev) {
   if (!DB.cur) return;
   if (ev.eventType === 'DELETE') { const id = ev.old && ev.old.id; DB.jobs = DB.jobs.filter(j => j.id !== id); delete SNAP.jobs[id]; return softRender(); }
   const row = ev.new; if (!row || !row.data) return;
-  const inc = {...row.data, id:row.id}, incS = JSON.stringify(inc), cur = DB.jobs.find(j => j.id === row.id);
+  const inc = limpiarPedido({...row.data, id:row.id}); if (!inc) return;
+  const incS = JSON.stringify(inc), cur = DB.jobs.find(j => j.id === row.id);
   if (cur) {
     if (JSON.stringify(cur) !== SNAP.jobs[cur.id]) return;           // hay cambios propios sin guardar: los mandamos primero
     if (SNAP.jobs[cur.id] === incS) return;
