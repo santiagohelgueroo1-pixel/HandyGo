@@ -47,15 +47,9 @@ Creá una clave en **console.groq.com/keys** y agregala en Vercel como `GROQ_API
 - Se pueden mandar **fotos** del problema (Gemini las interpreta).
 - Si la IA no responde (sin internet, sin clave o sin cupo), la app sigue funcionando con reglas y muestra “modo sin conexión”.
 
-## Para la demo
-- **Entrar con una cuenta de prueba** (pantalla inicial) carga una usuaria y prestadores con datos de ejemplo.
-- Casos que muestran los tres pilares:
-  1. *“La canilla gotea”* → pregunta → guía paso a paso → materiales y ferreterías.
-  2. *“Huelo gas en la cocina”* → freno de seguridad → pedido a un gasista matriculado.
-  3. Guía → *“No pude, quiero un profesional”* → orden de caso → presupuestos → chat → reseña.
-- **Perfil → Reiniciar el prototipo** borra todo para empezar de cero.
-- Los datos se guardan en el navegador de cada dispositivo (es un prototipo, no hay base de datos).
-- Pagos, anuncios y presupuestos de prestadores están **simulados**.
+## Sin datos de prueba
+La app no tiene cuentas, profesionales, marcas ni precios inventados. Los datos de `pruebas/` son solo para las pruebas automáticas y no se publican (`.vercelignore`).
+`supabase/sin-prueba.sql` saca de la base los permisos que tenían las cuentas de demostración.
 
 ## Datos que conviene saber
 - En el plan gratuito de Gemini, Google puede usar lo que se envía para mejorar sus productos: no cargues datos personales reales en la demo.

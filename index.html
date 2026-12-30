@@ -1139,8 +1139,6 @@ const MARK = `<img class="mark" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAA
 
 /* ---------- contenido curado ---------- */
 const RUBROS = ['Plomería','Gas','Electricidad','Carpintería','Albañilería'];
-const REF_TXT = 'Valores de referencia · noviembre 2026';
-const BASE = {Plomería:18000, Gas:28000, Electricidad:22000, Carpintería:24000, Albañilería:38000};
 
 // Freno de seguridad: se revisa ANTES de llamar a la IA
 const HARD = [
@@ -1362,33 +1360,6 @@ const fotoCaso = (x, cls) => { const t = String((x && (x.caso || x.n)) || '').to
 const catImg = (k, fb = 'tool', cls = '') => FOTO_DE[k] ? foto(FOTO_DE[k], cls) : `<span class="cimg ${cls}">${ico(CATI[k] || fb)}</span>`;
 const RUBRO_IMG = {Plomería:'r_plomeria', Gas:'r_gas', Electricidad:'r_electricidad', Carpintería:'r_carpinteria', Albañilería:'r_albanileria'};
 
-const FER = [
-  {n:'Ferretería El Tornillo', d:'350 m', x:118, y:82, aliada:true, h:'Abierto · cierra 19:30'},
-  {n:'Sanitarios Medrano', d:'700 m', x:212, y:136, aliada:false, h:'Abierto · cierra 20:00'},
-  {n:'Casa Giménez', d:'1,1 km', x:66, y:168, aliada:true, h:'Cierra en 40 min'}
-];
-
-const PROVS = [
-  {id:'p1', n:'Marcelo Ríos', r:'Plomería', m:'', s:4.8, v:127, y:12, z:'Almagro', resp:'Responde en ~1 h', vis:6000, visDesc:true, min:15000, radio:'Hasta 5 km', plus:true, rev:[['Lucía','Llegó a horario y ya sabía qué traer. Impecable.',5,'¡Gracias, Lucía! Con el resumen de la app fue todo más fácil.'],['Diego','Muy prolijo, explicó todo.',5]]},
-  {id:'p2', n:'Sergio Paz', r:'Plomería', m:'', s:4.6, v:58, y:7, z:'Caballito', resp:'Responde en ~3 h', vis:5000, min:12000, radio:'Hasta 10 km', rev:[['Ana','Buen precio, tardó un poco en confirmar.',4,'Tenés razón, Ana: esa semana tenía la agenda llena. Ya ajusté los tiempos de respuesta.']]},
-  {id:'p3', n:'Hernán Giordano', r:'Gas', m:'Matrícula ENARGAS 8812', s:4.9, v:203, y:18, z:'Palermo', resp:'Responde en ~2 h', vis:9000, visDesc:true, min:25000, radio:'Toda CABA', plus:true, rev:[['Martín','Revisó el calefón y dejó todo firmado.',5],['Sofía','Súper confiable, matriculado de verdad.',5]]},
-  {id:'p4', n:'Claudia Ferreyra', r:'Gas', m:'Matrícula ENARGAS 6140', s:4.7, v:84, y:11, z:'Villa Crespo', resp:'Responde en ~4 h', rev:[['Pablo','Muy clara con el presupuesto.',5]]},
-  {id:'p5', n:'Paula Sosa', r:'Electricidad', m:'COPIME 3307', s:4.8, v:91, y:9, z:'Almagro', resp:'Responde en ~1 h', vis:7000, visDesc:true, min:18000, radio:'Hasta 5 km', rev:[['Javier','Cambió el tablero en una mañana.',5]]},
-  {id:'p6', n:'Gustavo Lema', r:'Electricidad', m:'COPIME 2981', s:4.5, v:47, y:15, z:'Boedo', resp:'Responde en ~5 h', rev:[['Rocío','Buen trabajo, algo caro.',4]]},
-  {id:'p7', n:'Tomás Duarte', r:'Carpintería', m:'', s:4.6, v:44, y:7, z:'Colegiales', resp:'Responde en ~2 h', rev:[['Vale','Me dejó la puerta como nueva.',5]]},
-  {id:'p8', n:'Nora Acuña', r:'Carpintería', m:'', s:4.4, v:29, y:5, z:'Flores', resp:'Responde en ~6 h', rev:[['Leo','Cumplió con lo acordado.',4]]},
-  {id:'p9', n:'Ricardo Benítez', r:'Albañilería', m:'', s:4.5, v:66, y:21, z:'Balvanera', resp:'Responde en ~3 h', rev:[['Carla','Evaluó la grieta con mucho criterio.',5]]},
-  {id:'p10', n:'Walter Ibarra', r:'Albañilería', m:'', s:4.3, v:38, y:14, z:'Parque Patricios', resp:'Responde en ~1 día', rev:[['Fer','Bien, aunque demoró en empezar.',4]]}
-];
-const DEMO_JOBS = {
-  Plomería:[['Pérdida en el sifón de la cocina','Pileta de cocina con pérdida debajo del sifón. Ya cerró la llave de paso. Siguió la guía pero la junta está rajada.','Siguió la guía de HandyGo, no pudo resolverlo','Junta del sifón rajada: hay que cambiar la junta o el sifón'],['Ducha que gotea con la canilla cerrada','Ducha que gotea por la flor. Cambió el cuerito y sigue goteando.','Cambió el cuerito','Probable asiento de la canilla gastado o vástago dañado']],
-  Gas:[['Calefón que se apaga solo','Calefón que se apaga a los pocos minutos. Derivado por seguridad, sin pasos.','Ninguno · derivado por seguridad','Posible falla del termopar o mal tiraje'],['Revisión de estufa antes del invierno','Pide revisión preventiva de una estufa de tiro balanceado.','Ninguno · derivado por seguridad','Control preventivo, sin falla informada']],
-  Electricidad:[['Salta la térmica al usar el horno eléctrico','Salta la térmica de la cocina al prender el horno. Derivado por seguridad.','Ninguno · derivado por seguridad']],
-  Carpintería:[['Placard con puertas descolgadas','Puertas corredizas de placard que se salen del riel.','Ajustó los tornillos, sigue igual']],
-  Albañilería:[['Grieta en pared del living','Grieta diagonal de unos 40 cm que creció en el último mes. Derivado por seguridad.','Ninguno · derivado por seguridad']]
-};
-const CLIENTS = ['Camila Rodríguez','Julián Pereyra','Martina López','Nicolás Ferrari'];
-
 /* ---------- estado ---------- */
 let DB = {users:[], provs:[], jobs:[], cur:null};
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.users) DB = s; } catch (e) {}
@@ -1402,20 +1373,7 @@ let AI_RETRY = null;
 let pendingImgs = []; const MAX_FOTOS = 4;
 
 const me = () => DB.cur && (DB.cur.t === 'u' ? DB.users : DB.provs).find(x => x.id === DB.cur.id);
-const SEED_BIO = {
-  p1:['Plomero hace 12 años. Trabajo prolijo y explico qué hice. Llevo los repuestos más comunes.', ['Pérdidas', 'Destapaciones', 'Griferías', 'Mochilas']],
-  p2:['Plomería general en Caballito y alrededores. Presupuesto sin cargo con el caso de HandyGo.', ['Pérdidas', 'Cambio de sifones', 'Termotanques eléctricos']],
-  p3:['Gasista matriculado ENARGAS. Habilitaciones, revisión de calefones y estufas, pruebas de hermeticidad.', ['Calefones', 'Estufas', 'Habilitaciones', 'Pérdidas de gas']],
-  p4:['Gasista matriculada. Mantenimiento preventivo antes del invierno y certificados.', ['Mantenimiento preventivo', 'Calefactores', 'Certificados']],
-  p5:['Electricista matriculada COPIME. Tableros, disyuntores y certificación de instalaciones.', ['Tableros', 'Disyuntores', 'Certificaciones', 'Iluminación']],
-  p6:['Electricista con 15 años de oficio. Urgencias y reformas eléctricas.', ['Urgencias', 'Cableado', 'Reformas']],
-  p7:['Carpintero. Arreglo muebles, puertas, placares y persianas.', ['Puertas', 'Placares', 'Persianas', 'Muebles']],
-  p8:['Carpintería a medida y reparaciones.', ['Muebles a medida', 'Reparaciones']],
-  p9:['Albañil con 21 años de experiencia. Evaluación de grietas, humedad y revoques.', ['Humedad', 'Grietas', 'Revoques', 'Revestimientos']],
-  p10:['Albañilería general y pintura.', ['Pintura', 'Revoques', 'Pisos']]
-};
-PROVS.forEach(p => { if (SEED_BIO[p.id]) { p.bio = SEED_BIO[p.id][0]; p.esp = SEED_BIO[p.id][1]; p.hor = 'Lunes a sábado, 8 a 19 h'; } });
-const provInfo = id => PROVS.find(p => p.id === id) || (() => { const p = DB.provs.find(x => x.id === id); return p ? {id, n:p.nombre, r:p.rubro, m:p.mat, s:avg(p), v:p.rev.length, y:p.anios, z:p.zona, resp:'Profesional nuevo', foto:p.foto, bio:p.bio, esp:p.esp || [], hor:horTxt(p.agenda || defAgenda()), port:p.port || [], portTxt:p.portTxt || [], rev:p.rev.map(r => [r.from, r.c || '', r.s, r.resp || '']), vis:p.vis, visDesc:p.visDesc, min:p.min, radio:p.radio, plus:p.plus, verif:p.verif} : {n:'Profesional', r:'', s:'-', v:0, y:0, rev:[]}; })();
+const provInfo = id => (() => { const p = DB.provs.find(x => x.id === id); return p ? {id, n:p.nombre, r:p.rubro, m:p.mat, s:avg(p), v:p.rev.length, y:p.anios, z:p.zona, resp:'Profesional nuevo', foto:p.foto, bio:p.bio, esp:p.esp || [], hor:horTxt(p.agenda || defAgenda()), port:p.port || [], portTxt:p.portTxt || [], rev:p.rev.map(r => [r.from, r.c || '', r.s, r.resp || '']), vis:p.vis, visDesc:p.visDesc, min:p.min, radio:p.radio, plus:p.plus, verif:p.verif} : {n:'Profesional', r:'', s:'-', v:0, y:0, rev:[]}; })();
 /* ---------- agenda y turnos ---------- */
 // Franjas de turnos (m y t quedan solo para leer turnos viejos)
 const FR = {a:'9 a 11 h', b:'11 a 13 h', c:'13 a 15 h', d:'15 a 18 h', e:'desde las 18 h', m:'9 a 12 h', t:'14 a 18 h'};
@@ -1449,8 +1407,7 @@ function slotsFor(pid, agenda, n = 6) {
     (normAg(agenda)[x.getDay()] || []).forEach(f => { const k = ymd(x) + '|' + f; if (!booked.includes(k) && out.length < n) out.push(k); }); }
   return out;
 }
-PROVS.forEach((p, i) => { p.agenda = defAgenda(i); });
-const agendaOf = pid => { const s = PROVS.find(x => x.id === pid); if (s) return s.agenda; const p = DB.provs.find(x => x.id === pid); return (p && p.agenda) || defAgenda(); };
+const agendaOf = pid => { const p = DB.provs.find(x => x.id === pid); return (p && p.agenda) || defAgenda(); };
 
 /* ---------- seguimiento por etapas ---------- */
 const stageName = j => j.estado === 'cancelado' ? 'Cancelado' : j.estado === 'nuevo' ? 'Buscando presupuestos' : j.estado === 'finalizado' ? 'Terminado' : 'Turno confirmado';
@@ -1689,7 +1646,7 @@ const horaTurno = k => slotLabel(k).split(' · ')[1] || '';
 function welcome() {
   $('#top').hidden = true; $('#nav').hidden = true; document.body.className = ''; ponerLuz();
   view(`<div class="splash">${ESCENA}
-    <div class="brandc"><span data-a="logoTap">${MARK}</span>
+    <div class="brandc">${MARK}
       <h1>HandyGo</h1>
       <p class="slogan">Te ayudamos a resolverlo, te conectamos si hace falta.</p></div>
     <div class="tape" aria-hidden="true"></div>
@@ -1723,7 +1680,7 @@ ACT.reg = t => {
      ${field('mat', 'Matrícula', 'text', 'N.º de matrícula', 'Obligatoria para Gas y Electricidad')}
      ${field('anios', 'Años de experiencia', 'number', '5')}
      <label class="f" for="bio">Contá sobre vos<textarea id="bio" rows="3" placeholder="Ej: Plomero hace 10 años, trabajo prolijo y explico qué hice"></textarea><span class="hint">Es lo primero que leen los clientes en tu perfil</span></label>
-     ${CLOUD ? '<p class="small mut" style="margin:0">Después de crear la cuenta vas a poder verificar tu identidad desde tu perfil.</p>' : `<button class="btn w" id="dniBtn" data-a="dni">${ico('shield')} Simular verificación (demo)</button>`}` : ''}
+     <p class="small mut" style="margin:0">Después de crear la cuenta vas a poder verificar tu identidad desde tu perfil.</p>` : ''}
    <label class="chk" for="terms"><input type="checkbox" id="terms"><span>Leí y acepto los <button type="button" class="linkbtn" data-a="legal">Términos y la Política de privacidad</button></span></label>
    <div class="err" id="err" role="alert"></div>
    <button class="btn p w" data-a="doReg">Crear cuenta</button>
@@ -1749,8 +1706,6 @@ ACT.regPrev = () => {
   $('#regHead').innerHTML = ahead('role', 'Creá tu perfil de profesional', 'Paso 1 de 2 · Tus datos', 1);
   const v = $('#view'); v.scrollTop = 0; v.classList.remove('a-right', 'a-left'); void v.offsetWidth; v.classList.add('a-left');
 };
-// Solo en el modo local de demostración: con cuentas reales verifica el servidor (api/verificar.js)
-ACT.dni = (v, b) => { b.disabled = true; b.textContent = 'Simulando…'; setTimeout(() => { REG.dni = true; b.disabled = false; b.className = 'btn w'; b.style.cssText = 'border-color:var(--ok);color:var(--ok)'; b.innerHTML = ico('check') + ' Verificación simulada'; }, 1200); };
 ACT.doReg = async (v, btn) => {
   const val = id => ($('#' + id)?.value || '').trim();
   const d = {id:uid(), nombre:val('nombre'), mail:val('mail').toLowerCase(), pass:val('pass'), zona:val('zona'), foto:REG.foto || null};
@@ -1761,41 +1716,16 @@ ACT.doReg = async (v, btn) => {
   if (!e && REG.t === 'p') {
     d.rubro = val('rubro'); d.mat = val('mat'); d.anios = +val('anios') || 0; d.bio = val('bio'); d.esp = []; d.port = []; d.hor = 'Lunes a viernes, 8 a 18 h'; d.agenda = defAgenda();
     if (['Gas', 'Electricidad'].includes(d.rubro) && !d.mat) e = `Para ${d.rubro} la matrícula es obligatoria.`;
-    else if (!CLOUD && !REG.dni) e = 'Tocá “Simular verificación” para continuar.';
-    else if (!CLOUD) d.verif = {e:'ok', demo:true};
   }
   if (!e && !$('#terms').checked) e = 'Para crear la cuenta tenés que aceptar los Términos y la Política de privacidad.';
   if (e) { $('#err').textContent = e; return; }
   d.acepto = Date.now();
   if (CLOUD) return cloudRegister(d, btn);
   if (REG.t === 'u') { d.cr = 5; d.resueltos = 0; DB.users.push(d); }
-  else { d.rev = []; d.on = true; d.desc = []; DB.provs.push(d); seedProvJobs(d); }
+  else { d.rev = []; d.on = true; d.desc = []; DB.provs.push(d); }
   DB.cur = {t:REG.t, id:d.id}; save();
   enter();
 };
-const DEMO_FIN = {Plomería:[['Cambio de flexible del lavatorio', 16000, 6], ['Destapación de la pileta de la cocina', 21000, 40]],
-  Gas:[['Revisión del calefón', 26000, 6], ['Cambio de la llave de paso de la cocina', 30000, 40]]};
-function seedProvFin(p) {
-  if (CLOUD && !/^(daniel|graciela)\.demo@handygo\.app$/.test(p.mail || '')) return;   // a un profesional real no se le inventan trabajos ni cobros
-  if (DB.jobs.some(j => j.prov === p.id && j.seedFin)) return;
-  const rev = p.rev || [];
-  (DEMO_FIN[p.rubro] || []).forEach(([caso, precio, dias], i) => { const t = Date.now() - dias * 864e5, r = rev[i];
-    DB.jobs.push({id:'d' + uid(), uid:'demo', un:(r ? r.from : 'Cliente') + [' Álvarez', ' Suárez'][i], zona:['Almagro', 'Boedo'][i], caso, rubro:p.rubro, hard:false, code:code(), resp:[], desc:caso, intentos:'Ninguno', img:null, f:null,
-      estado:'finalizado', prov:p.id, precio, etapa:3, hist:{0:t - 2 * 864e5, 3:t}, fin:t, ts:t - 3 * 864e5, offers:[{pid:p.id, precio, slots:[], when:'', inc:[]}], msgs:[], review:r ? {s:r.s, c:r.c} : null, seedFin:true}); });
-}
-function seedProvJobs(p) {
-  seedProvFin(p);
-  (DEMO_JOBS[p.rubro] || []).forEach(([caso, desc, intentos, diag], i) => DB.jobs.push({
-    id:'d' + uid(), uid:'demo', un:CLIENTS[i % CLIENTS.length], zona:['Almagro','Caballito','Palermo'][i % 3], caso, rubro:p.rubro,
-    hard:/seguridad/.test(intentos), code:code(), resp:[], desc, intentos, diag:diag || '', img:null, f:demoFicha(p.rubro, i), estado:'nuevo', offers:[], msgs:[], ts:Date.now() - (i + 1) * 3600e3}));
-}
-function demoFicha(r, i) {
-  const f = {viv:['Departamento', 'Casa', 'PH'][i % 3], ant:['10 a 30 años', 'Más de 30 años', 'Menos de 10 años'][i % 3], urg:['Es urgente', 'Esta semana', 'Puede esperar'][i % 3]};
-  if (r === 'Gas') Object.assign(f, {art:['Calefón', 'Termotanque', 'Estufa'][i % 3], olor:'No', llave:'Sí'});
-  if (r === 'Electricidad') Object.assign(f, {salto:['Sí', 'No', 'Sí'][i % 3], quem:'No'});
-  if (r === 'Plomería') f.paso = ['Sí', 'No sé', 'Sí'][i % 3];
-  return f;
-}
 ACT.login = () => { NEXT_ANIM = 'right'; view(`${ahead('welcome', 'Ingresá', 'Qué bueno verte de nuevo.')}
   <div class="stack">${field('mail', 'Mail o usuario', 'text', 'Ej: sofi.martinez')}${field('pass', 'Contraseña', 'password')}
   <div class="err" id="err" role="alert"></div><button class="btn p w" data-a="doLogin">Ingresar</button>
@@ -1839,40 +1769,6 @@ ACT.doLogin = (v, btn) => {
   const u = DB.users.find(es), pr = DB.provs.find(es);
   if (!u && !pr) { $('#err').textContent = 'Los datos o la contraseña no coinciden. Revisalos e intentá de nuevo.'; return; }
   DB.cur = {t:u ? 'u' : 'p', id:(u || pr).id}; save(); enter();
-};
-let TAPS = 0, TAPT = 0;
-ACT.logoTap = () => { const n = Date.now(); TAPS = n - TAPT < 600 ? TAPS + 1 : 1; TAPT = n; if (TAPS >= 3) { TAPS = 0; ACT.demo(); } };
-ACT.demo = () => sheet(`<h2>Ingreso rápido</h2><p class="mut small">Elegí una cuenta para entrar.</p>
-  <div class="stack" style="margin-top:12px">
-   <button class="role" data-a="demoAs" data-v="u"><span class="ico">${ico('home')}</span><div><b>Sofía Martínez</b><span>Usuaria · Almagro</span></div></button>
-   <button class="role" data-a="demoAs" data-v="Plomería"><span class="ico y">${ico('tool')}</span><div><b>Daniel Ortiz</b><span>Profesional · Plomería</span></div></button>
-   <button class="role" data-a="demoAs" data-v="Gas"><span class="ico y">${ico('tool')}</span><div><b>Graciela Paz</b><span>Profesional · Gas · matriculada</span></div></button>
-  </div>`);
-function seedSofia(u) {
-  const d = 864e5, now = Date.now();
-  u.seeded = true; u.resueltos = Math.max(2, u.resueltos || 0);
-  u.hist = [{t:'vos', caso:'Canilla que gotea', rubro:'Plomería', ts:now - 96 * d, ahorro:18000}, {t:'vos', caso:'Puerta que roza o no cierra', rubro:'Carpintería', ts:now - 38 * d, ahorro:24000}, ...(u.hist || [])];
-  const t0 = now - 182 * d;
-  DB.jobs.push({id:'j' + uid(), uid:u.id, un:u.nombre, zona:u.zona, caso:'Revisión del calefón antes del invierno', rubro:'Gas', hard:true, code:code(), desc:'Revisión preventiva del calefón y las estufas', intentos:'Ninguno · derivado por seguridad', img:null,
-    estado:'finalizado', etapa:3, hist:{0:t0, 1:t0 + 1.9 * d, 2:t0 + 1.95 * d, 3:t0 + 2 * d}, prov:'p3', precio:28000, turno:null, when:'Sábado · 9 a 12 h', offers:[], ts:t0 - d, fin:t0 + 2 * d,
-    msgs:[{f:'s', t:'Presupuesto aceptado'}, {f:'p', t:'¡Gracias por elegirme! Ya leí el resumen del caso.'}, {f:'s', t:'Hernán está en camino'}, {f:'s', t:'Hernán empezó el trabajo'}, {f:'s', t:'Trabajo terminado'}],
-    review:{s:5, c:'Revisó todo y dejó el certificado firmado.'}});
-}
-ACT.demoAs = v => {
-  closeSheet();
-  if (CLOUD) return cloudDemo(v);
-  if (v === 'u') {
-    let u = DB.users.find(x => x.mail === 'sofia@demo.com');
-    if (!u) { u = {id:uid(), nombre:'Sofía Martínez', mail:'sofia@demo.com', pass:'demo123', zona:'Almagro, CABA', cr:3, resueltos:2}; DB.users.push(u); }
-    if (!u.seeded) seedSofia(u);
-    DB.cur = {t:'u', id:u.id};
-  } else {
-    const mail = v === 'Gas' ? 'graciela@demo.com' : 'daniel@demo.com';
-    let p = DB.provs.find(x => x.mail === mail);
-    if (!p) { p = {id:uid(), nombre:v === 'Gas' ? 'Graciela Paz' : 'Daniel Ortiz', mail, pass:'demo123', zona:'Almagro y alrededores', rubro:v, mat:v === 'Gas' ? 'ENARGAS 7731' : '', anios:v === 'Gas' ? 16 : 9, rev:[{s:5, from:'Inés', c:'Muy responsable.'}, {s:5, from:'Marcos', c:'Llegó con todo lo necesario.'}], on:true, desc:[], agenda:defAgenda(1)}; DB.provs.push(p); seedProvJobs(p); } else seedProvFin(p);
-    DB.cur = {t:'p', id:p.id};
-  }
-  save(); enter();
 };
 ACT.logout = () => { $('#toast').hidden = true; clearTimeout(toast.t); if (CLOUD) return cloudLogout(); DB.cur = null; CH = null; chatEl = null; save(); welcome(); };
 ACT.reset = () => sheet(`<h2>Borrar datos del dispositivo</h2><p class="mut">${CLOUD ? 'Se cierra la sesión y se borra lo guardado en este celular. Tu cuenta, tus pedidos y tus mensajes siguen guardados en HandyGo.' : 'Se borran todas las cuentas, pedidos y conversaciones guardadas en este dispositivo.'}</p>
@@ -2005,7 +1901,7 @@ function useCredit(nuevo) {
   if (UPLUS()) { refreshHeader(); say(`${ico('chat')}<span>${nuevo ? 'Problema nuevo' : 'Consulta nueva'} · HandyGo+ · consultas ilimitadas</span>`, 'sys credit', false); return true; }
   if (u.cr <= 0) {
     say(nuevo ? 'Eso es otro problema y <b>te quedaste sin consultas</b>. ¿Sumamos una?' : '<b>Te quedaste sin consultas.</b> ¿Sumamos una?');
-    chips([['Ver anuncio · +1', () => ACT.watchAd(), 'p'], ['Conocer HandyGo+', () => ACT.credits()]]);
+    chips([['Sumar 1 gratis', () => ACT.sumar(), 'p'], ['Conocer HandyGo+', () => ACT.credits()]]);
     return false;
   }
   u.cr--; if (CLOUD) { SNAP.me = JSON.stringify(u); if (!srv) SB.rpc('chat_cobrar', {p_conv:cid()}).then(async r => { if (r.error) return SB.rpc('use_credit'); return {data:r.data && r.data.cr}; }).then(r => { if (!r.error && typeof r.data === 'number') { u.cr = r.data; SNAP.me = JSON.stringify(u); refreshHeader(); } }); } else save();
@@ -2130,36 +2026,27 @@ ACT.credits = () => {
   const li = (ic, t, d) => `<li><span class="wi">${ico(ic)}</span><div><b>${t}</b><span class="small mut">${d}</span></div></li>`;
   if (u.plus) return sheet(`<span class="eyebrow">Tu plan</span><h2>HandyGo+</h2>
    <p class="mut">Tu suscripción está activa.</p>
-   <ul class="whylist" style="margin-top:12px">${li('chat', 'Consultas ilimitadas', 'Contale a Handy todos los problemas que quieras.')}${li('eye', 'Sin publicidad', 'No ves anuncios en ninguna parte de la app.')}</ul>
+   <ul class="whylist" style="margin-top:12px">${li('chat', 'Consultas ilimitadas', 'Contale a Handy todos los problemas que quieras.')}</ul>
    <div class="stack" style="margin-top:16px"><button class="btn g w" data-a="uPlusOff">Dar de baja</button></div>`);
   sheet(`<span class="eyebrow">Plan gratuito</span><h2><span class="num">${u.cr}</span> consultas disponibles</h2>
    <p class="mut">Cada problema distinto que le contás al asistente usa una consulta. Podés hablar todo lo que necesites sobre el mismo problema sin gastar más: cuando cambiás de tema, se usa una nueva.</p>
    <div class="stack" style="margin-top:16px">
-    <button class="btn y w" data-a="watchAd">Ver un anuncio · +1 consulta</button>
+    <button class="btn y w" data-a="sumar">Sumar 1 consulta gratis</button>
    </div>
    <div class="card" style="margin-top:16px;box-shadow:none;background:var(--priSoft)">
     <div style="display:flex;gap:8px;align-items:center"><span class="tag plus">${MARK} HandyGo+</span><span class="small mut">Suscripción mensual</span></div>
-    <ul class="whylist" style="margin-top:12px">${li('chat', 'Consultas ilimitadas', 'Contale a Handy todos los problemas que quieras.')}${li('eye', 'Sin publicidad', 'No ves anuncios en ninguna parte de la app.')}</ul>
-    ${CLOUD ? PRONTO : `<button class="btn p w" style="margin-top:12px" data-a="uPlusOn">Probar 30 días gratis</button>
-    <p class="hint" style="text-align:center">Podés darte de baja cuando quieras.</p>`}
+    <ul class="whylist" style="margin-top:12px">${li('chat', 'Consultas ilimitadas', 'Contale a Handy todos los problemas que quieras.')}</ul>
+    ${PRONTO}
    </div>`);
 };
-ACT.uPlusOn = () => { if (CLOUD) return; const u = me(); u.plus = true; u.plusDesde = Date.now(); save(); closeSheet(); toast('¡Listo! Ya tenés HandyGo+'); render(); };
 ACT.uPlusOff = () => { const u = me(); u.plus = false; save(); closeSheet(); toast('Diste de baja HandyGo+'); render(); };
-ACT.watchAd = () => {
-  closeSheet();
-  const a = document.createElement('div'); a.className = 'adfull';
-  a.innerHTML = `<span class="cd num" id="cd">Anuncio · 5</span><span class="eyebrow" style="color:#fff;opacity:.7">Comercio aliado</span>
-   <div class="big">Ferretería<br>El Tornillo</div><p style="max-width:28ch;opacity:.9;margin:0">10% de descuento en cueritos, flotantes y teflón mostrando HandyGo en el mostrador.</p>
-   <p style="font:700 14px/1 var(--f-mono);opacity:.7;margin:0">Av. Medrano 845 · Almagro</p>`;
-  $('#device').appendChild(a);
-  let n = 5; const t = setInterval(() => { n--; a.querySelector('#cd').textContent = 'Anuncio · ' + n; if (n <= 0) { clearInterval(t); a.remove(); addCredits(1, '', 'ad'); } }, 1000);
-};
+// Hasta que haya publicidad real, se suma sin mirar nada (el máximo por día lo controla el servidor)
+ACT.sumar = () => { closeSheet(); addCredits(1, '', 'ad'); };
 async function addCredits(n, msg, kind) {
   const u = me();
   if (CLOUD) {
-    const r = kind === 'ad' ? await SB.rpc('reward_ad') : await SB.rpc('buy_credits', {p_pack:n});
-    if (r.error) { const m = String(r.error.message || ''); toast(/limite_diario/.test(m) ? 'Ya viste el máximo de anuncios por hoy. Volvé mañana.' : /muy_seguido/.test(m) ? 'Esperá unos segundos antes de ver otro anuncio.' : 'No se pudieron sumar las consultas. Revisá tu conexión.'); return; }
+    const r = await SB.rpc('reward_ad');
+    if (r.error) { const m = String(r.error.message || ''); toast(/limite_diario/.test(m) ? 'Ya sumaste el máximo de hoy. Volvé mañana.' : /muy_seguido/.test(m) ? 'Esperá unos segundos y probá de nuevo.' : 'No se pudieron sumar las consultas. Revisá tu conexión.'); return; }
     u.cr = r.data; SNAP.me = JSON.stringify(u);
   } else { u.cr += n; save(); }
   render(); toast((msg ? msg + ' · ' : '') + `sumaste ${n} ${n === 1 ? 'consulta' : 'consultas'}`);
@@ -2296,7 +2183,7 @@ function go(txt, isReply) {
 /* ---------- Handy responde sobre la app (sin gastar consultas) ---------- */
 const APP_Q = /d[oó]nde|c[oó]mo (hago|puedo|se|cambio|veo|encuentro|borro|elimino|cierro|sumo|consigo|edito|uso)|qu[eé] (es|son|significa)|para qu[eé]|no (encuentro|entiendo|s[eé]|veo)|se puede|hay forma/;
 const APP_HELP = [
-  {re:/consulta|cr[eé]dito|anuncio|paquete|handygo\s?\+|handygo plus|suscrip/, r:'Cada problema nuevo que me contás usa 1 consulta; seguir hablando del mismo problema o preguntarme sobre la app no gasta. Las ves arriba a la derecha y en tu Perfil, donde podés sumar más mirando un anuncio o pasarte a HandyGo+, la suscripción mensual con consultas ilimitadas y sin publicidad.', to:'consultas'},
+  {re:/consulta|cr[eé]dito|anuncio|paquete|handygo\s?\+|handygo plus|suscrip/, r:'Cada problema nuevo que me contás usa 1 consulta; seguir hablando del mismo problema o preguntarme sobre la app no gasta. Las ves arriba a la derecha y en tu Perfil, donde podés sumar más gratis cada día. Pronto va a estar HandyGo+, la suscripción mensual con consultas ilimitadas.', to:'consultas'},
   {re:/foto( de perfil)?|mi nombre|mis datos|editar (el )?perfil|cambiar (mi )?(barrio|zona|usuario)|nombre de usuario/, r:'Tus datos y tu foto los cambiás en Perfil → Editar perfil.', to:'editar'},
   {re:/contrase[ñn]a|clave/, r:'Si no te acordás la contraseña, en la pantalla de ingreso tocá “Me olvidé la contraseña” y te mandamos un mail para crear una nueva.', to:null},
   {re:/presupuesto|pedido|profesional|prestador|turno|arreglos?\b/, r:'Todo lo que pediste a un profesional está en Arreglos: ahí ves los presupuestos que te llegan, elegís uno y coordinás el turno. Los que resolviste vos también quedan ahí, en Resueltos.', to:'arreglos'},
@@ -2569,9 +2456,9 @@ ACT.guiaOk = () => {
   if (chatEl) LOG().querySelectorAll('.chips,.rapidos').forEach(c => c.remove());
   const g = guiaOf(V.guia); if (!g) return;
   const u = me(); u.guias = u.guias.filter(x => x.id !== g.id);
-  (u.hist = u.hist || []).push({t:'vos', caso:g.tut.n, rubro:g.tut.rubro || '', ts:Date.now(), ahorro:BASE[g.tut.rubro] || 18000}); save();
-  if (CH && CH.code === g.cid) { say('Lo resolví', 'u'); say(`¡Bien ahí! Lo resolviste vos y te ahorraste una visita de ${g.tut.rubro ? g.tut.rubro.toLowerCase() : 'un profesional'} (≈ ${money(BASE[g.tut.rubro] || 18000)}).`); chips([['Nueva consulta', () => ACT.newCase()]]); }
-  toast(`¡Bien ahí! Te ahorraste ≈ ${money(BASE[g.tut.rubro] || 18000)}`);
+  (u.hist = u.hist || []).push({t:'vos', caso:g.tut.n, rubro:g.tut.rubro || '', ts:Date.now()}); save();
+  if (CH && CH.code === g.cid) { say('Lo resolví', 'u'); say('¡Bien ahí! Lo resolviste vos.'); chips([['Nueva consulta', () => ACT.newCase()]]); }
+  toast('¡Bien ahí! Lo resolviste vos');
   V.guia = null; V.arr = 'res'; NEXT_ANIM = 'fade'; render();
 };
 ACT.guiaPro = () => {
@@ -2744,9 +2631,9 @@ function resolved() {
   fiesta();
   const u = me(); u.resueltos = (u.resueltos || 0) + 1;
   if (CH.guia) u.guias = (u.guias || []).filter(x => x.id !== CH.guia);
-  (u.hist = u.hist || []).push({t:'vos', caso:CH.caso || 'Arreglo en casa', rubro:CH.rubro || '', ts:Date.now(), ahorro:BASE[CH.rubro] || 18000}); save();
-  const tot = (u.hist || []).filter(h => h.t === 'vos').reduce((a, h) => a + (h.ahorro || 0), 0), cnt = (u.hist || []).filter(h => h.t === 'vos').length;
-  say(`¡Bien ahí! Te ahorraste ≈ <b class="num">${money(BASE[CH.rubro] || 18000)}</b>.${cnt > 1 ? ` Ya van ${cnt} arreglos y ≈ ${money(tot)}.` : ''}`);
+  (u.hist = u.hist || []).push({t:'vos', caso:CH.caso || 'Arreglo en casa', rubro:CH.rubro || '', ts:Date.now()}); save();
+  const cnt = (u.hist || []).filter(h => h.t === 'vos').length;
+  say(`¡Bien ahí! Lo resolviste vos.${cnt > 1 ? ` Ya van <b class="num">${cnt}</b> arreglos.` : ''}`);
   chips([['Ver mis arreglos', () => { V.arr = 'res'; goTo('arreglos'); }], ['Nueva consulta', () => ACT.newCase()]]);
 }
 
@@ -2845,23 +2732,10 @@ function pedir() {
   if (CLOUD && j.img) { const raw = j.img; j.img = null; upPhoto(raw).then(url => { j.img = url; save(); }); }
   ['zona', 'caso', 'desc', 'intentos', 'diag'].forEach(k => { if (j[k]) j[k] = tapar(j[k]); });
   DB.jobs.unshift(j); save(); logTrans('k', 'Pedido enviado a profesionales · ' + j.code);
-  say('¡Listo! Ya lo ven los profesionales de tu zona. Los presupuestos te llegan a <b>Arreglos</b>.');
+  say('¡Listo! Tu pedido ya está publicado. Cuando un profesional te pase un presupuesto, lo vas a ver en <b>Arreglos</b>.');
   chips([['Ver mi arreglo', () => { V.tab = 'ped'; V.arr = 'curso'; V.job = j.id; render(); }, 'p'], ['Nueva consulta', () => ACT.newCase()]]);
-  const ps = PROVS.filter(p => p.r === j.rubro);
-  const msgs = ['Hola, vi tu caso. Con el resumen ya sé qué llevar. Elegí el turno que te quede mejor.', 'Buenas, puedo ir esta semana. El precio incluye la mano de obra.'];
-  ps.forEach((p, i) => setTimeout(() => {
-    const jj = DB.jobs.find(x => x.id === j.id); if (!jj || jj.estado !== 'nuevo') return;
-    const sl = slotsFor(p.id, p.agenda, 5);
-    jj.offers.push({pid:p.id, precio:BASE[j.rubro] + (i ? 4000 : 0) + Math.round(Math.random() * 3) * 1000, msg:msgs[i % 2], slots:sl, when:slotLabel(sl[0]),
-      inc:i ? ['Prueba de funcionamiento'] : ['Garantía de 30 días', 'Limpieza al terminar']}); save();
-    if (DB.cur && DB.cur.id === j.uid) toast('Nuevo presupuesto de ' + p.n);
-    if (DB.cur && DB.cur.t === 'u' && ((V.tab === 'ped' && !V.job) || V.job === jj.id)) render(); else if (DB.cur) renderNav();
-  }, 2500 + i * 2800));
 }
 
-// Marcas de herramientas adheridas: aparecen como recomendadas por Handy
-const BRAND = {n:'Kirvo Herramientas', d:'Llaves, destornilladores y cinta de teflón con garantía de por vida.'};
-const brandRec = () => `<div class="ad brand" style="margin-top:16px"><span class="lg">K</span><div style="min-width:0"><span class="eyebrow">Recomendado por Handy · marca adherida</span><div><b>${esc(BRAND.n)}</b> · ${esc(BRAND.d)}</div></div></div>`;
 /* ============================================================
    MATERIALES
    ============================================================ */
@@ -2873,7 +2747,6 @@ function vMat() {
    <h2>${esc(tut.n)}</h2>
    <p class="mut small" style="margin:4px 0 0">Mostrale esta pantalla al ferretero o pedilo con el nombre que figura abajo de cada cosa.</p>
    <div class="list" style="margin-top:16px">${tut.mat.map(([ic, n, a]) => `<div class="card mat"><span class="ic">${ico(ic)}</span><div style="min-width:0"><h3>${esc(n)}</h3><span class="ask">${esc(a)}</span></div></div>`).join('')}</div>
-   ${brandRec()}
    <button class="btn p w" style="margin-top:16px" data-a="ferre" data-v="mat">${ico('pin')} Ver ferreterías cerca</button>`);
 }
 /* ---------- mapa real: MapLibre + OpenFreeMap (estilo limpio) + OpenStreetMap (gratis, sin claves) ---------- */
@@ -2927,12 +2800,6 @@ async function loadStores(c) {
     clearTimeout(to);
     const d = await r.json(); if (!r.ok || !d.ok) throw new Error('places');
     st = d.items.map(x => ({...x, d:dist(c, x)})).sort((a, b) => a.d - b.d);
-    // Comercios adheridos a HandyGo: se destacan en el mapa y aparecen primero entre los cercanos
-    const hash = t => [...String(t)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
-    st.forEach(x => { x.ad = hash(x.n + x.lat) % 4 === 0; });
-    if (st.length && !st.slice(0, 6).some(x => x.ad)) st[Math.min(1, st.length - 1)].ad = true;
-    const near = st.filter(x => x.d < 1500);
-    st = [...near.filter(x => x.ad), ...near.filter(x => !x.ad), ...st.filter(x => x.d >= 1500)];
   } catch (e) {
     if (my === STORE_REQ && $('#ferList')) $('#ferList').innerHTML = '<div class="card"><b>No pudimos cargar los comercios.</b><div class="small mut">Revisá tu conexión e intentá de nuevo.</div><button class="btn sm" style="margin-top:8px" data-a="retryStores">Reintentar</button></div>';
     return;
@@ -2943,7 +2810,7 @@ async function loadStores(c) {
   if (MAP) {
     const b = new maplibregl.LngLatBounds([c.lon, c.lat], [c.lon, c.lat]); let n = 0;
     st.forEach((x, i) => {
-      const el = document.createElement('div'); el.className = 'pinm' + (x.ad ? ' ad' : ''); el.innerHTML = PIN(x.ad ? '#26573F' : '#F2B33D');
+      const el = document.createElement('div'); el.className = 'pinm'; el.innerHTML = PIN('#F2B33D');
       const pop = new maplibregl.Popup({offset:{'bottom':[0, -40], 'bottom-left':[0, -40], 'bottom-right':[0, -40], 'top':[0, 4], 'top-left':[0, 4], 'top-right':[0, 4], 'left':[16, -20], 'right':[-16, -20]}, closeButton:true, maxWidth:'240px'}).setHTML(`<div class="ferl">${x.ad ? '<span class="adh">Adherido a HandyGo</span>' : ''}<b>${esc(x.n)}</b>${x.dir ? `<span>${esc(x.dir)}</span>` : ''}<span>${fmtD(x.d)}</span><a href="${goUrl(x)}" target="_blank" rel="noopener">Cómo llegar</a></div>`);
       const mk = new maplibregl.Marker({element:el, anchor:'bottom'}).setLngLat([x.lon, x.lat]).setPopup(pop).addTo(MAP);
       MARKS[i] = {mk, el};
@@ -2951,7 +2818,7 @@ async function loadStores(c) {
     });
     if (n) MAP.fitBounds(b, {padding:{top:50, bottom:30, left:30, right:30}, maxZoom:16, duration:0});
   }
-  $('#ferList').innerHTML = st.map((x, i) => `<div class="card fercard ${x.ad ? 'ad' : ''}" data-a="focusStore" data-v="${i}"><div class="jobcard">${x.ad ? `<span class="adh">${MARK} Adherido a HandyGo</span>` : ''}<div class="r1"><h3>${esc(x.n)}</h3><span class="num mut small">${fmtD(x.d)}</span></div>
+  $('#ferList').innerHTML = st.map((x, i) => `<div class="card fercard" data-a="focusStore" data-v="${i}"><div class="jobcard"><div class="r1"><h3>${esc(x.n)}</h3><span class="num mut small">${fmtD(x.d)}</span></div>
       <div class="small mut">${esc(SHOPTYPE[x.shop] || 'Comercio')}${x.dir ? ' · ' + esc(x.dir) : ''}</div>
       <div class="sub">${x.h ? `<span>${esc(String(x.h).slice(0, 40))}</span><span class="sep"></span>` : ''}<a class="textlink" href="${goUrl(x)}" target="_blank" rel="noopener">Cómo llegar ${ico('back').replace('<svg', '<svg style="transform:rotate(180deg)"')}</a></div></div></div>`).join('');
 }
@@ -3014,8 +2881,8 @@ function vPedU() {
   } else if (tab === 'res') {
     const fin = all.filter(j => ['finalizado', 'cancelado'].includes(j.estado));
     const items = [...(u.hist || []).map(h => ({...h})), ...fin.map(j => ({t:j.estado === 'cancelado' ? 'cancel' : 'pro', caso:j.caso, rubro:j.rubro, ts:j.fin || j.ts, precio:j.precio, prov:j.prov ? provInfo(j.prov).n : '', jid:j.id}))].sort((a, b) => b.ts - a.ts);
-    const ahorro = (u.hist || []).filter(h => h.t === 'vos').reduce((a, h) => a + (h.ahorro || 0), 0), gastado = fin.filter(j => j.estado === 'finalizado').reduce((a, j) => a + (j.precio || 0), 0);
-    body = items.length ? `<div class="stat one"><button class="card statbtn" data-a="ahorroInfo"><b class="num">${money(ahorro)}</b><span>Ahorrado en arreglos propios ${ico('eye')}</span></button></div>
+    const mios = (u.hist || []).filter(h => h.t === 'vos').length;
+    body = items.length ? `${mios ? `<div class="stat one"><div class="card"><b class="num">${mios}</b><span>${mios === 1 ? 'arreglo que hiciste' : 'arreglos que hiciste'} vos</span></div></div>` : ''}
       <div class="card" style="margin-top:12px"><ul class="hist">${items.map(x => `<li ${x.jid ? `data-a="job" data-v="${x.jid}" style="cursor:pointer"` : ''}>
       ${fotoCaso(x, 'sm')}
       <h3 style="font-size:16px;margin:0">${esc(x.caso)}</h3>
@@ -3035,18 +2902,6 @@ function vPedU() {
   view((tab !== 'curso' ? '' : dest ? tapa(dest) : vacio) + seg + `<div style="margin-top:16px">${body}</div>`);
 }
 ACT.arr = k => { V.arr = k; NEXT_ANIM = 'fade'; render(); };
-// En qué se basa lo "ahorrado"
-ACT.ahorroInfo = () => {
-  const vos = (me().hist || []).filter(h => h.t === 'vos'), tot = vos.reduce((a, h) => a + (h.ahorro || 0), 0);
-  sheet(`<h2>¿Cómo calculamos lo ahorrado?</h2>
-    <p class="mut">Cada vez que resolvés algo por tu cuenta con una guía, sumamos lo que suele cobrar un profesional de ese rubro por ir a tu casa y hacer un arreglo chico (visita y mano de obra).</p>
-    <p class="hint">${REF_TXT}</p>
-    <div class="card" style="margin-top:12px"><ul class="hist">${Object.entries(BASE).map(([r, v]) => `<li>${catImg(RUBRO_IMG[r], 'tool', 'sm')}<h3 style="font-size:16px;margin:0">${esc(r)}</h3><span class="num">${money(v)}</span></li>`).join('')}</ul></div>
-    ${vos.length ? `<h3 class="sh" style="margin-top:16px">Tus arreglos</h3><div class="card" style="margin-top:8px"><ul class="hist">${vos.map(h => `<li>${fotoCaso(h, 'sm')}<h3 style="font-size:16px;margin:0">${esc(h.caso)}</h3><span class="num">${money(h.ahorro || 0)}</span></li>`).join('')}</ul>
-      <p style="margin:12px 0 0;display:flex;justify-content:space-between"><b>Total</b><b class="num">${money(tot)}</b></p></div>` : ''}
-    <p class="hint">Son valores de referencia: lo que cobra cada profesional puede variar.</p>
-    <button class="btn g w" style="margin-top:12px" data-a="close">Entendido</button>`);
-};
 ACT.job = id => { NEXT_ANIM = 'right'; V.job = id; render(); };
 ACT.backJob = () => { NEXT_ANIM = 'left'; V.job = null; V.pchat = false; render(); };
 function vJob() {
@@ -3078,7 +2933,7 @@ function vJob() {
        <div class="quote">“${esc(o.msg)}”</div>
        <button class="textlink whyb" data-a="whyPrice" data-v="${i}">${ico('chat')} ¿Por qué sale esto?</button>
        <div class="oact"><button class="btn g" data-a="prof" data-v="${o.pid}">Ver perfil</button><button class="btn p" data-a="acc" data-v="${i}">Aceptar</button></div></div>`; }).join('')}</div>`
-      : `<div class="list" aria-hidden="true">${[1, 2].map(() => `<div class="card skcard"><div class="skrow"><div class="skel" style="width:46px;height:46px;border-radius:50%"></div><div style="flex:1;display:grid;gap:8px"><div class="skel" style="height:15px;width:55%"></div><div class="skel" style="height:12px;width:75%"></div></div><div class="skel" style="height:22px;width:70px"></div></div><div class="skel" style="height:34px;border-radius:12px"></div></div>`).join('')}</div><p class="hint" style="text-align:center">Los profesionales están viendo tu caso…</p>`) + `</div>`;
+      : `<div class="list" aria-hidden="true">${[1, 2].map(() => `<div class="card skcard"><div class="skrow"><div class="skel" style="width:46px;height:46px;border-radius:50%"></div><div style="flex:1;display:grid;gap:8px"><div class="skel" style="height:15px;width:55%"></div><div class="skel" style="height:12px;width:75%"></div></div><div class="skel" style="height:22px;width:70px"></div></div><div class="skel" style="height:34px;border-radius:12px"></div></div>`).join('')}</div><p class="hint" style="text-align:center">Todavía no hay presupuestos. Cuando llegue uno, lo ves acá.</p>`) + `</div>`;
     if (eligiendo) h += `<details class="sec tkfold"><summary>${ico('clip')} Ver resumen del caso</summary>${ticketHTML({...j, zona:j.zona})}</details>`;
   }
   if (isU && j.uid === DB.cur.id && j.estado === 'nuevo') h += `<div class="jcancel"><button class="dangerlink" data-a="cancelJob">Ya no lo necesito, cancelar el arreglo</button></div>`;
@@ -3154,7 +3009,7 @@ ACT.prof = id => {
 // La matrícula la escribe el profesional: se muestra como "declarada" porque todavía nadie la controla
 const matBadge = p => p.m ? '<span class="tag mat">Matrícula declarada</span>' : '';
 const verificado = p => !!(p && p.verif && p.verif.e === 'ok');
-const idBadge = p => verificado(p) || PROVS.includes(p) ? `<span class="tag v">${ico('shield')} Identidad verificada</span>` : '<span class="tag">Identidad sin verificar</span>';
+const idBadge = p => verificado(p) ? `<span class="tag v">${ico('shield')} Identidad verificada</span>` : '<span class="tag">Identidad sin verificar</span>';
 const plusBadge = p => p.plus ? `<span class="tag plus">${MARK} HandyGo+</span>` : '';
 const revHTML = rev => (rev || []).length ? rev.map(([n, c, s, r]) => `<div class="review"><span class="stars">${'★'.repeat(s)}</span> <b>${esc(n)}</b>${c ? `<div class="small mut">${esc(c)}</div>` : ''}${r ? `<div class="reply"><b>Respuesta del profesional</b>${esc(r)}</div>` : ''}</div>`).join('') : '<span class="mut small">Todavía no tiene reseñas.</span>';
 const INCLUYE = ['Materiales incluidos', 'Garantía de 30 días', 'Prueba de funcionamiento', 'Limpieza al terminar'];
@@ -3223,12 +3078,10 @@ ACT.confAcc = () => {
   closeSheet();
   Object.assign(j, {prov:o.pid, precio:o.precio, estado:'aceptado', etapa:0, hist:{0:Date.now()}, turno, when:turno ? slotLabel(turno) : o.when});
   j.msgs.push({f:'s', t:'Presupuesto aceptado' + (turno ? ' · turno ' + slotLabel(turno) : '')});
-  if (!isUuid(j.prov)) j.msgs.push({f:'p', t:`¡Gracias por elegirme! ${turno ? 'Nos vemos ' + whenTxt(turno) + '.' : 'Coordinemos el día por acá.'} Ya leí el resumen del caso.`});
   save(); toast('Presupuesto aceptado'); render();
 };
 ACT.stage = k => {
   const j = DB.jobs.find(x => x.id === V.job); advance(j.id, +k);
-  if (+k === 3 && j.uid === 'demo') setTimeout(() => { const p = me(); if (p && p.rev && (!CLOUD || /^(daniel|graciela)\.demo@handygo\.app$/.test(p.mail || ''))) { const rv = {s:5, from:first(j.un), c:'Muy prolijo y puntual. Lo recomiendo.'}; p.rev.push(rv); j.review = {s:5, c:rv.c}; if (CLOUD) { SNAP.me = JSON.stringify(p); SB.rpc('add_review', {p_prov:p.id, p_rev:rv}); } save(); toast(first(j.un) + ' te dejó una reseña de 5 estrellas'); if (V.tab === 'per' || V.job === j.id) render(); } }, 3500);
 };
 function bestOf(j) {
   const o = j.offers; if (o.length < 2) return {};
@@ -3304,8 +3157,6 @@ ACT.msg = () => {
   const mf = motivoFiltro(t, j.msgs); if (mf) return avisoChat(FILTRO_TXT[mf]);
   const m = {f:DB.cur.t, t}; j.msgs.push(m); markUnseen(j, DB.cur.t === 'u' ? j.prov : j.uid); save();
   if (pchatAdd(j, m)) { i.value = ''; i.style.height = 'auto'; i.focus(); } else render();
-  const auto = DB.cur.t === 'u' ? PROVS.some(p => p.id === j.prov) : j.uid === 'demo';
-  if (auto) setTimeout(() => { const r = {f:DB.cur.t === 'u' ? 'p' : 'u', t:DB.cur.t === 'u' ? 'Perfecto, te confirmo. Cualquier cosa me escribís por acá.' : 'Dale, te espero. Gracias.'}; j.msgs.push(r); save(); if (V.job === j.id && !pchatAdd(j, r)) render(); }, 1400);
 };
 ACT.fin = () => { const j = DB.jobs.find(x => x.id === V.job); if (DB.cur.t === 'p') return ACT.stage(3); advance(j.id, 3); render(); };
 
@@ -3326,7 +3177,7 @@ function pedidosHTML() {
    ${js.length ? `<div class="cifra"><p class="k">${esc(p.rubro)} en tu zona</p><h2 class="n">${js.length} pedido${js.length === 1 ? '' : 's'}</h2></div>` : ''}
    ${js.length ? `<div class="list">${js.map(j => `<button class="card jobcard pcard" data-a="job" data-v="${j.id}">${fotoCaso(j, 'md')}
      <span class="ct"><b>${esc(j.caso)}</b><span class="small mut">${ico('pin')} ${esc(j.zona.split(',')[0])} · ${ago(j.ts)}</span>
-     <span class="meta">${j.f && j.f.urg && j.f.urg !== 'Puede esperar' ? `<span class="tag ${j.f.urg === 'Es urgente' ? 'u' : 'r'}">${esc(j.f.urg)}</span>` : ''}${j.img ? `<span class="tag">${ico('cam')} Con foto</span>` : ''}${j.hard ? '<span class="tag warn">Requiere matriculado</span>' : ''}${CLOUD && j.uid === 'demo' ? '<span class="tag">Ejemplo</span>' : ''}</span></span>${ico('back').replace('<svg', '<svg class="go"')}</button>`).join('')}</div>`
+     <span class="meta">${j.f && j.f.urg && j.f.urg !== 'Puede esperar' ? `<span class="tag ${j.f.urg === 'Es urgente' ? 'u' : 'r'}">${esc(j.f.urg)}</span>` : ''}${j.img ? `<span class="tag">${ico('cam')} Con foto</span>` : ''}${j.hard ? '<span class="tag warn">Requiere matriculado</span>' : ''}</span></span>${ico('back').replace('<svg', '<svg class="go"')}</button>`).join('')}</div>`
    : emptyState('inbox', 'No hay pedidos nuevos', `Cuando un vecino de tu zona necesite ${esc(rub)}, te lo paso acá con el resumen del caso. — Handy`, ['Revisar mi agenda', 'neg:agenda'])}`;
 }
 // Clientes: una conversación por cada trabajo aceptado
@@ -3465,13 +3316,12 @@ function plusBody() {
       ${li('shield', 'Sello HandyGo+', 'Tu perfil y tus presupuestos se muestran con la insignia HandyGo+.')}
     </ul>
     <p class="hint">Suscripción mensual. HandyGo no cobra comisión por tus trabajos: lo que cobrás es todo tuyo.</p>
-    ${on ? `<button class="btn g w" style="margin-top:16px" data-a="plusOff">Dar de baja</button>` : CLOUD ? PRONTO : `<button class="btn p w" style="margin-top:16px" data-a="plusOn">Probar 30 días gratis</button><p class="hint" style="text-align:center">Podés darte de baja cuando quieras.</p>`}`;
+    ${on ? `<button class="btn g w" style="margin-top:16px" data-a="plusOff">Dar de baja</button>` : PRONTO}`;
 }
 function vPlus() {
   view(`${negBackBtn()}<div style="display:flex;gap:12px;align-items:center;margin-top:12px">${catImg('n_plus', 'star', 'md')}<div><h2 style="margin:0">HandyGo+</h2><span class="mut small">Para profesionales que quieren crecer</span></div></div>${plusBody()}`);
 }
 ACT.plus = () => ACT.neg('plus');
-ACT.plusOn = () => { if (CLOUD) return; const u = me(); u.plus = true; u.plusDesde = Date.now(); save(); toast('¡Listo! Ya tenés HandyGo+'); render(); };
 ACT.plusOff = () => { const u = me(); u.plus = false; save(); toast('Diste de baja HandyGo+'); render(); };
 /* ---------- Perfil del prestador ---------- */
 const ESP_SUG = {
@@ -3629,9 +3479,8 @@ ACT.saveSec = async (x, btn) => {
 };
 
 function offerForm(j) {
-  const b = BASE[j.rubro] || 20000, r0 = Math.round(b * .8 / 1000) * 1000, r1 = Math.round(b * 1.3 / 1000) * 1000;
   return `<div class="sec card"><h3>Enviar presupuesto</h3>
-   <div class="stack" style="margin-top:12px">${handySays(`Para este tipo de arreglo en tu zona se suele cobrar entre <b class="num">${money(r0)}</b> y <b class="num">${money(r1)}</b>.`, `<span class="small mut">${REF_TXT}</span>`)}
+   <div class="stack" style="margin-top:12px">
    ${field('pr', 'Tu precio (ARS)', 'number', 'Escribí tu precio')}
    <div><span class="f" style="display:block;font:600 14px/1.3 var(--f-body);margin-bottom:8px">Turnos que le ofrecés</span>${(() => { const sl = slotsFor(DB.cur.id, me().agenda || defAgenda(), 10);
      return sl.length ? `<div class="slots" id="oslots">${sl.map((k, n) => `<label class="slot${n > 2 ? ' more' : ''}"><input type="checkbox" name="oslot" value="${k}" ${n < 3 ? 'checked' : ''}> ${esc(slotLabel(k))}</label>`).join('')}</div>${sl.length > 3 ? '<button type="button" class="textlink" style="margin-top:8px" data-a="moreSlots">Ver más turnos</button>' : ''}`
@@ -3652,11 +3501,6 @@ ACT.offer = () => {
   me().incDef = inc;
   const o = {pid:DB.cur.id, precio:pr, slots:sl, when:slotLabel(sl[0]), inc, msg:$('#pm').value.trim() || 'Hola, leí el resumen y puedo tomar el trabajo.'};
   j.offers.push(o); save(); toast('Presupuesto enviado'); V.job = null; V.tab = 'trab'; V.trabSeg = 'presu'; render();
-  if (j.uid === 'demo') setTimeout(() => {
-    Object.assign(j, {estado:'aceptado', prov:DB.cur.id, precio:pr, etapa:0, hist:{0:Date.now()}, turno:sl[0], when:slotLabel(sl[0])});
-    j.msgs.push({f:'s', t:'Presupuesto aceptado · turno ' + slotLabel(sl[0])}); j.msgs.push({f:'u', t:'Hola, me sirve tu presupuesto. Te espero ' + whenTxt(sl[0]) + '.'}); markUnseen(j, DB.cur.id); save();
-    toast(first(j.un) + ' aceptó tu presupuesto'); openConv(j);
-  }, 3000);
 };
 ACT.moreSlots = (x, btn) => { const s = $('#oslots'); if (s) s.classList.add('all'); if (btn) btn.remove(); };
 ACT.descAsk = () => sheet(`<h2>¿Descartar este pedido?</h2><p class="mut">Deja de aparecerte en Nuevos y el cliente no ve tu presupuesto.</p>
@@ -3717,7 +3561,7 @@ ACT.taskInfo = id => {
   sheet(`${catImg('s_' + t.id, S.ico, 'xl')}
     <h2 style="margin:16px 0 8px">${esc(t.n)}</h2>
     ${(() => { const I = TASK_INFO[t.id] || {}; const pro = t.quien === 'pro'; return `
-    <div class="tfacts"><div><span>Dificultad</span>${lvlTag(I.lvl || (pro ? 'Profesional' : 'Fácil'))}</div><div><span>Tiempo</span><b>${esc(I.min || '—')}</b></div>${pro ? `<div><span>Suele salir</span><b class="num">≈ ${money(BASE[t.rubro] || 20000)}</b></div>` : ''}</div>
+    <div class="tfacts"><div><span>Dificultad</span>${lvlTag(I.lvl || (pro ? 'Profesional' : 'Fácil'))}</div><div><span>Tiempo</span><b>${esc(I.min || '—')}</b></div></div>
     <h3 class="sh" style="margin-top:16px">Por qué conviene</h3><p style="margin:6px 0 0">${esc(t.why)}</p>
     ${I.cada ? `<p class="small mut" style="margin:6px 0 0">${ico('cal').replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.75"')} ${esc(I.cada)}</p>` : ''}
     ${pro ? `<h3 class="sh" style="margin-top:16px">Quién lo hace</h3><p style="margin:6px 0 0">Un ${t.rubro === 'Gas' ? 'gasista matriculado' : t.rubro === 'Electricidad' ? 'electricista matriculado' : 'profesional'}. No es algo para hacer por tu cuenta: te armo el pedido con todo lo que hace falta.</p>`
@@ -3730,7 +3574,6 @@ function vHerr() {
   view(`${casaBackBtn()}
    <h2 style="margin:12px 0 12px">Herramientas básicas</h2>
    <div class="kitlist">${KIT.map((x, i) => `<button data-a="kitInfo" data-v="${i}">${kitImg(x, 'kit')}<b>${esc(x.n)}</b>${flecha()}</button>`).join('')}</div>
-   ${brandRec()}
    <button class="btn w" style="margin-top:16px" data-a="ferre" data-v="casa">${ico('pin')} Ver ferreterías cerca</button>`);
 }
 ACT.kitInfo = i => {
@@ -3739,18 +3582,15 @@ ACT.kitInfo = i => {
     <h2 style="margin:16px 0 8px">${esc(x.n)}</h2>
     <p style="margin:0">${esc(x.para)}</p>
     <div class="card mat" style="margin-top:16px;box-shadow:none;background:var(--sunk)"><div style="min-width:0"><span class="small mut">Cómo pedirla en la ferretería</span><div style="font-weight:600;margin-top:4px">${esc(x.pedir)}</div></div></div>
-    ${brandRec()}
     <button class="btn g w" style="margin-top:16px" data-a="close">Cerrar</button>`);
 };
 function vFerre() {
   view(`${casaBackBtn()}
    <h2 style="margin:12px 0 12px">Ferreterías cerca</h2>
-   <p class="small mut" style="margin:0">Las que tienen el sello de HandyGo son comercios adheridos.</p>
    <div class="sec" style="margin-top:12px">
     <div id="mapBox" class="mapbox"></div>
     <div class="row" style="margin-top:12px;flex-wrap:nowrap"><button class="btn sm" data-a="locate" id="locBtn" style="flex:none">${ico('pin')} ${LOC ? 'Actualizar ubicación' : 'Usar mi ubicación'}</button><span class="hint" id="locMsg" style="margin:0">${LOC ? 'Mostrando lo que hay cerca tuyo' : 'Mostrando el centro de CABA'}</span></div>
-    <div class="list" id="ferList" style="margin-top:12px"></div></div>
-   ${UPLUS() ? '' : `<div class="sec"><div class="ad"><span class="lg">G</span><div style="min-width:0"><span class="eyebrow">Publicidad</span><div><b>Grifería Marelo</b> · Cueritos, flexibles y sifones con garantía de 2 años.</div></div></div></div>`}`);
+    <div class="list" id="ferList" style="margin-top:12px"></div></div>`);
   initMap();
 }
 ACT.mantDone = id => { closeSheet(); const u = me(), S = SEASONS[seasonNow()], t = S.tasks.find(x => x.id === id);
@@ -3768,7 +3608,7 @@ function vPer() {
   if (t === 'u') {
     const js = DB.jobs.filter(j => j.uid === u.id);
     view(`${portada({cls:'mini perfil', pre:avatar(u.nombre, u.foto, 'lg'), n:esc(u.nombre), k:`${u.usuario ? '@' + esc(u.usuario) + ' · ' : ''}${esc(u.zona)}`, d:'',
-      pie:`<button class="vidrio" data-a="credits">${u.plus ? '<span class="ct"><b>Consultas ilimitadas</b><span>HandyGo+ · sin publicidad</span></span><span class="vb">Ver plan</span>' : `<span class="num">${u.cr}</span><span class="ct"><b>consulta${u.cr === 1 ? '' : 's'}</b><span>Plan gratuito</span></span><span class="vb">Sumar</span>`}</button>`})}
+      pie:`<button class="vidrio" data-a="credits">${u.plus ? '<span class="ct"><b>Consultas ilimitadas</b><span>HandyGo+</span></span><span class="vb">Ver plan</span>' : `<span class="num">${u.cr}</span><span class="ct"><b>consulta${u.cr === 1 ? '' : 's'}</b><span>Plan gratuito</span></span><span class="vb">Sumar</span>`}</button>`})}
      ${tail()}`);
   } else vPerProv();
 }
@@ -3847,11 +3687,8 @@ ACT.legal = () => sheet(`<span class="eyebrow">Versión ${LEGAL_V}</span><h2>Té
   <h3>Consultas al asistente</h3>
   <p>Cada problema distinto usa una consulta. Las consultas no son reembolsables ni se pueden transferir a otra cuenta.</p>
   <h3>Cómo se sostiene HandyGo</h3>
-  <ul><li>Consultas: las primeras 3 son gratis y podés sumar más viendo un anuncio.</li>
-  <li>HandyGo+, una suscripción mensual opcional: para usuarios, con consultas ilimitadas y sin publicidad; para profesionales, para aparecer primero y sumar el sello HandyGo+.</li>
-  <li>Comercios y ferreterías adheridos, que se destacan en el mapa con el sello de HandyGo.</li>
-  <li>Marcas de herramientas adheridas, que aparecen como recomendadas por Handy.</li>
-  <li>Anuncios de comercios, siempre marcados como “Publicidad”.</li>
+  <ul><li>Consultas: las primeras 3 son gratis y podés sumar algunas más cada día, sin costo.</li>
+  <li>HandyGo+, una suscripción mensual opcional: para usuarios, con consultas ilimitadas; para profesionales, para aparecer primero y sumar el sello HandyGo+.</li>
   <li>HandyGo no cobra comisión por los trabajos: el pago se arregla entre vos y el profesional.</li></ul>
   <h3>Qué datos guardamos</h3>
   <ul><li>Tu cuenta: nombre, mail, barrio, celular si lo cargás y, si la cargás, tu dirección y foto.</li>
@@ -3901,7 +3738,7 @@ ACT.doDelAcc = async (v, btn) => {
   if (($('#delc').value || '').trim().toUpperCase() !== 'ELIMINAR') { $('#err2').textContent = 'Escribí ELIMINAR para confirmar.'; return; }
   if (!CLOUD) {
     const id = DB.cur.id; DB.users = DB.users.filter(x => x.id !== id); DB.provs = DB.provs.filter(x => x.id !== id);
-    DB.jobs = DB.jobs.filter(j => j.uid !== id && !(j.uid === 'demo' && j.demo_prov === id)); DB.cur = null; save(); closeSheet(); toast('Cuenta eliminada'); return welcome();
+    DB.jobs = DB.jobs.filter(j => j.uid !== id); DB.cur = null; save(); closeSheet(); toast('Cuenta eliminada'); return welcome();
   }
   const done = busy(btn, 'Eliminando…');
   try {
@@ -4022,7 +3859,7 @@ function onJobChange(ev) {
     notify(old, cur);
   } else {
     DB.jobs.unshift(inc); snapJob(inc);
-    if (DB.cur.t === 'p' && inc.estado === 'nuevo' && inc.uid !== 'demo') toast('Nuevo pedido de ' + String(inc.rubro || '').toLowerCase() + ' en tu zona');
+    if (DB.cur.t === 'p' && inc.estado === 'nuevo') toast('Nuevo pedido de ' + String(inc.rubro || '').toLowerCase() + ' en tu zona');
   }
   ensureProfiles(cur || inc).then(ch => { if (ch) softRender(); });
   softRender();
@@ -4062,7 +3899,7 @@ async function cloudSync() {
     if (prev === s) continue;
     SNAP.jobs[j.id] = s; undo.push(() => { if (SNAP.jobs[j.id] === s) { if (prev === undefined) delete SNAP.jobs[j.id]; else SNAP.jobs[j.id] = prev; } });
     if (prev === undefined) {
-      ops.push(SB.from('jobs').insert({id:j.id, uid:isUuid(j.uid) ? j.uid : null, demo_prov:j.uid === 'demo' ? DB.cur.id : null, rubro:j.rubro, estado:j.estado, prov:j.prov ? String(j.prov) : null, data:j}));
+      ops.push(SB.from('jobs').insert({id:j.id, uid:j.uid, rubro:j.rubro, estado:j.estado, prov:j.prov ? String(j.prov) : null, data:j}));
       continue;
     }
     const old = JSON.parse(prev), patch = {}, msgs = [], offers = [];
@@ -4109,7 +3946,6 @@ async function cloudRegister(d, btn) {
   }
   try { await cloudLoad(); } catch (e) { console.warn(e); $('#err') && ($('#err').textContent = authError(e)); return; }
   if (REG.foto) { me().foto = await upPhoto(REG.foto); }
-  if (REG.t === 'p') seedProvJobs(me());
   save();
   enter();
 }
@@ -4131,28 +3967,6 @@ async function cloudLogin(mail, pass, btn) {
   try { await cloudLoad(); } catch (e) { done(); $('#err').textContent = authError(e); return; }
   enter();
 }
-const DEMO_ACC = {
-  u:{mail:'sofia.demo@handygo.app', meta:{t:'u', nombre:'Sofía Martínez', zona:'Almagro, CABA', cr:3, resueltos:2}},
-  'Plomería':{mail:'daniel.demo@handygo.app', meta:{t:'p', nombre:'Daniel Ortiz', zona:'Almagro y alrededores', rubro:'Plomería', mat:'', anios:9, rev:[{s:5, from:'Inés', c:'Muy responsable.'}, {s:5, from:'Marcos', c:'Llegó con todo lo necesario.'}], on:true, desc:[], hor:'Lunes a sábado, 8 a 19 h'}},
-  'Gas':{mail:'graciela.demo@handygo.app', meta:{t:'p', nombre:'Graciela Paz', zona:'Almagro y alrededores', rubro:'Gas', mat:'ENARGAS 7731', anios:16, rev:[{s:5, from:'Inés', c:'Muy responsable.'}, {s:5, from:'Marcos', c:'Llegó con todo lo necesario.'}], on:true, desc:[], hor:'Lunes a sábado, 8 a 19 h'}}
-};
-const DEMO_PASS = 'HandyGo-demo-2026';
-async function cloudDemo(v) {
-  const a = DEMO_ACC[v]; toast('Ingresando…');
-  try { await SB_P; } catch (e) { toast('No hay conexión. Probá de nuevo en un momento.'); return; }
-  let r = await SB.auth.signInWithPassword({email:a.mail, password:DEMO_PASS}), nuevo = false;
-  if (r.error && /invalid login/i.test(r.error.message)) {
-    const meta = {...a.meta}; if (meta.t === 'p') meta.agenda = defAgenda(1);
-    r = await SB.auth.signUp({email:a.mail, password:DEMO_PASS, options:{data:meta}}); nuevo = true;
-    if (!r.error && !r.data.session) { toast('Para usar las cuentas de prueba, desactivá la confirmación por mail en Supabase'); return; }
-  }
-  if (r.error) { toast(authError(r.error)); return; }
-  try { await cloudLoad(); } catch (e) { toast(authError(e)); return; }
-  const u = me();
-  if (DB.cur.t === 'u' && !u.seeded) seedSofia(u);
-  if (DB.cur.t === 'p' && (nuevo || !DB.jobs.some(j => j.uid === 'demo' && j.estado === 'nuevo'))) seedProvJobs(u); else if (DB.cur.t === 'p') seedProvFin(u);
-  save(); enter();
-}
 async function cloudLogout() {
   try { if (RT) SB.removeChannel(RT); RT = null; await SB.auth.signOut(); } catch (e) {}
   VERIF = null; DB = {users:[], provs:[], jobs:[], cur:null}; SNAP = {jobs:{}, me:null}; CH = null; chatEl = null; welcome();
@@ -4173,6 +3987,14 @@ function hideLaunch() {
   setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); LAUNCH_ON = false; }, 460); }, wait);
 }
 // Arranque: todo en paralelo. Si no hay sesión guardada, la bienvenida aparece sin esperar a la red.
+// Solo la computadora donde se programa puede andar sin servidor (para las pruebas automáticas)
+const LOCAL = /^(localhost|127\.0\.0\.1|app\.test)$/.test(location.hostname);
+function sinConexion() {
+  $('#top').hidden = true; $('#nav').hidden = true; document.body.className = ''; ponerLuz();
+  view(`<div class="splash">${ESCENA}<div class="brandc">${MARK}<h1>Sin conexión</h1><p class="slogan">No pudimos conectarnos con HandyGo. Revisá tu internet y probá de nuevo.</p></div>
+    <div class="tape" aria-hidden="true"></div><div class="acts"><button class="btn p w" data-a="recargar">Reintentar</button></div></div>`, true);
+}
+ACT.recargar = () => location.reload();
 async function boot() {
   if (location.hash === '#imagenes') return vGaleria();
   const recovery = /type=recovery/.test(location.hash);
@@ -4180,7 +4002,7 @@ async function boot() {
   const fresh = fetch('/api/config', {cache:'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null)
     .then(c => { if (c && c.ok) { try { localStorage.setItem('hg-cfg', JSON.stringify(c)); } catch (e) {} } return c; });
   if (!cfg || !cfg.ok) cfg = await fresh;
-  if (!cfg || !cfg.ok) return render();                          // sin Supabase: modo local
+  if (!cfg || !cfg.ok) return LOCAL ? render() : sinConexion();
   const localDB = DB;
   $('#top').hidden = true; $('#nav').hidden = true;
   CLOUD = true; DB = {users:[], provs:[], jobs:[], cur:null};
@@ -4189,7 +4011,7 @@ async function boot() {
     SB.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') vNewPass(); });
     return SB;
   });
-  SB_P.catch(e => { console.warn('Nube:', e); if (!DB.cur) { CLOUD = false; DB = localDB; } });
+  SB_P.catch(e => { console.warn('Nube:', e); if (!DB.cur && LOCAL) { CLOUD = false; DB = localDB; } });
   let saved = false; try { saved = !!localStorage.getItem('handygo-auth'); } catch (e) {}
   if (!saved && !recovery) return welcome();                     // sin sesión: directo a la bienvenida
   try {
@@ -4201,7 +4023,11 @@ async function boot() {
       enter(); if (vuelve && DB.cur.t === 'p' && !TOUR_ON) ACT.tab('per');   // vuelve de verificar su identidad
       return;
     }
-  } catch (e) { console.warn('Nube:', e); if (!CLOUD) return render(); }
+  } catch (e) {
+    console.warn('Nube:', e); if (!CLOUD) return render();
+    if (/perfil/.test(e.message || '')) { try { await SB.auth.signOut(); } catch (x) {} }   // la cuenta ya no existe
+    else return sinConexion();
+  }
   welcome();
 }
 boot().catch(e => console.warn(e)).finally(hideLaunch);
