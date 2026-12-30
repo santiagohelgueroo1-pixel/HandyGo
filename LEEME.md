@@ -77,3 +77,7 @@ La matrícula se muestra como "declarada": todavía no se controla sola.
 `supabase/seguridad.sql` protege los datos de los perfiles, HandyGo+, las consultas, los pedidos, las reseñas, las fotos y el ingreso.
 Orden para publicar: primero la app, después `supabase/verificacion.sql` y `supabase/seguridad.sql` en Supabase.
 HandyGo+ queda en "Próximamente" hasta conectar el cobro. En el modo local de demostración sigue funcionando como antes.
+
+## Chat seguro
+`supabase/chat-seguro.sql` (después de `seguridad.sql`, con la app ya publicada): teléfonos, mails, links, tarjetas e insultos se ocultan en pedidos, presupuestos, mensajes y perfiles.
+Tres personas distintas con un trabajo aceptado pausan una cuenta. Las denuncias están en `privado.denuncias`; para reactivar una cuenta: `delete from privado.pausadas where uid = '...'` y borrar o revisar sus denuncias.

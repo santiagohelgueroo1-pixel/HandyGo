@@ -779,6 +779,9 @@ button.textlink{border:0;background:none;padding:0;cursor:pointer;font:600 14px/
 .jhead .tag{font-size:14px;padding:6px 10px}
 
 /* ---------- chat con el prestador ---------- */
+.pcwarn{align-self:center;max-width:92%;margin:4px auto;padding:10px 14px;border-radius:12px;background:var(--warnSoft);color:var(--warnInk);font:500 14px/1.4 var(--f-body);text-align:center}
+.opcs{display:grid;margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.opcs label{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 14px;font-size:16px}.opcs label+label{border-top:1px solid var(--line)}.opcs input{width:20px;height:20px;accent-color:var(--pri);flex:none}
 .chatentry{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:var(--ink);padding:16px}
 .chatentry .ce{flex:1;min-width:0;display:grid;gap:2px}
 .chatentry .ce b{font:600 16px/1.25 var(--f-display)}
@@ -2627,6 +2630,7 @@ function pedir() {
   const cerca = s.f && s.f.cerca ? ' · cerca de ' + s.f.cerca : '';
   const j = {id:'j' + uid(), uid:u.id, un:u.nombre, zona:u.zona + cerca, caso:s.caso, rubro:s.rubro, hard:s.hard, code:s.code, desc:s.desc, intentos:s.intentos, img:s.img, f:s.f || null, diag:s.diag || '', estado:'nuevo', offers:[], msgs:[], ts:Date.now()};
   if (CLOUD && j.img) { const raw = j.img; j.img = null; upPhoto(raw).then(url => { j.img = url; save(); }); }
+  ['zona', 'caso', 'desc', 'intentos', 'diag'].forEach(k => { if (j[k]) j[k] = tapar(j[k]); });
   DB.jobs.unshift(j); save(); logTrans('k', 'Pedido enviado a profesionales · ' + j.code);
   say(`Listo. Enviamos tu caso <b class="num">${esc(j.code)}</b> a profesionales de ${esc(j.rubro.toLowerCase())} en tu zona. Los presupuestos van a aparecer en <b>Arreglos</b>.`);
   chips([['Ver mi arreglo', () => { V.tab = 'ped'; V.arr = 'curso'; V.job = j.id; render(); }, 'p'], ['Nueva consulta', () => ACT.newCase()]]);
@@ -2875,7 +2879,7 @@ function vJob() {
     if (!viene) h += `<div class="sec"><h3 class="sh">${isU ? 'Tu profesional' : 'Tu cliente'}</h3><div class="card pcard"><div class="oh">
       ${isU ? avatar(p.n, p.foto) : avatar(j.un, (DB.users.find(x => x.id === j.uid) || {}).foto)}<div class="on"><h3>${esc(isU ? p.n : j.un)}</h3><span class="small mut">${isU ? esc(p.r) + (p.m ? ' · ' + esc(p.m) : '') : esc(j.zona)}</span></div><div class="op"><span>Precio acordado</span><b class="price">${money(j.precio)}</b></div></div>
       ${j.turno && j.estado === 'aceptado' ? `<div class="pturno">${ico('cal')}<span><span class="small">Turno</span><b>${esc(slotLabel(j.turno))}</b></span></div>` : ''}
-      ${isU ? `<button class="textlink pver" data-a="prof" data-v="${j.prov}">Ver perfil ${ico('back').replace('<svg', '<svg class="go"')}</button>` : (() => { const cu = DB.users.find(x => x.id === j.uid); return cu && (cu.dir || cu.tel) ? `<div class="small"><span class="mut">Datos de contacto:</span> ${esc([cu.dir, cu.tel].filter(Boolean).join(' · '))}</div>` : ''; })()}</div></div>
+      ${isU ? `<button class="textlink pver" data-a="prof" data-v="${j.prov}">Ver perfil ${ico('back').replace('<svg', '<svg class="go"')}</button>` : (() => { const cu = DB.users.find(x => x.id === j.uid); return cu && cu.dir ? `<div class="small"><span class="mut">Dirección:</span> ${esc(cu.dir)}</div>` : ''; })()}</div></div>
 `;
     h += `<div class="sec"><h3 class="sh">Mensajes</h3>${(() => { const last = [...j.msgs].reverse().find(m => m.f !== 's'), other = isU ? p.n : j.un; return `<button class="card chatentry" data-a="pchat">${isU ? avatar(p.n, p.foto) : avatar(j.un, (DB.users.find(x => x.id === j.uid) || {}).foto)}<span class="ce"><b>Chat con ${esc(first(other))}</b><span class="small mut">${last ? (last.f === DB.cur.t ? 'Vos: ' : '') + esc(last.t) : 'Escribile para coordinar día y horario.'}</span></span>${ico('back').replace('<svg', '<svg class="go"')}</button>`; })()}</div>`;
     h += `<details class="sec tkfold"><summary>${ico('clip')} Ver resumen del caso</summary>${ticketHTML({...j, zona:j.zona})}</details>`;
@@ -2891,14 +2895,14 @@ function vJob() {
   const mi = $('#mi'); if (mi) mi.addEventListener('keydown', e => { if (e.key === 'Enter') ACT.msg(); });
 }
 // Chat con el prestador: pantalla completa, como el chat con Handy
-function pchatMsgs(j) { return j.msgs.map(m => m.f === 's' ? `<div class="m sys">${esc(m.t)}</div>` : `<div class="m ${m.f === DB.cur.t ? 'u' : 'bot'}">${esc(m.t)}</div>`).join(''); }
+function pchatMsgs(j) { return j.msgs.map(m => m.f === 's' ? `<div class="m sys">${esc(m.t)}</div>` : `<div class="m ${m.f === DB.cur.t ? 'u' : 'bot'}">${esc(m.t)}</div>${m.f !== DB.cur.t && RIESGO_PLATA.test(m.t) ? '<div class="pcwarn">Cuidado: no pagues por adelantado ni pases datos de tu tarjeta o claves.</div>' : ''}`).join(''); }
 function vPChat(j) {
   const isU = DB.cur.t === 'u', p = provInfo(j.prov), name = isU ? p.n : j.un;
   const foto = isU ? p.foto : (DB.users.find(x => x.id === j.uid) || {}).foto;
   view(`<div class="pchead"><button class="iconbtn" data-a="pchatBack" aria-label="Volver al arreglo">${ico('back')}</button>${avatar(name, foto)}
-    <div class="pt"><b>${esc(name)}</b><span class="small mut">${esc(j.caso)}</span></div>${isU ? `<button class="textlink" data-a="prof" data-v="${j.prov}">Perfil</button>` : ''}</div>
+    <div class="pt"><b>${esc(name)}</b><span class="small mut">${esc(j.caso)}</span></div>${isU ? `<button class="textlink" data-a="prof" data-v="${esc(j.prov)}">Perfil</button>` : ''}<button class="iconbtn" data-a="cuidado" aria-label="Denunciar o bloquear">${ico('alert')}</button></div>
     <div id="plog">${pchatMsgs(j) || '<div class="m sys">Escribí para coordinar día y horario.</div>'}<p class="hint chint">${ico('shield')} Toda la comunicación queda dentro de HandyGo.</p></div>
-    ${j.estado === 'aceptado' ? `<div class="composer"><div class="bar"><div class="pillin"><textarea id="mi" rows="1" placeholder="Escribile a ${esc(first(name))}…" aria-label="Mensaje"></textarea></div>
+    ${bloqueado(otroDe(j)) ? `<div class="composer pcclosed small mut">Bloqueaste a ${esc(first(name))}. <button class="textlink" data-a="cuidado">Cambiar</button></div>` : j.estado === 'aceptado' ? `<div class="composer"><div class="bar"><div class="pillin"><textarea id="mi" rows="1" placeholder="Escribile a ${esc(first(name))}…" aria-label="Mensaje"></textarea></div>
     <button class="actbtn send" data-a="msg" aria-label="Enviar">${ico('send').replace('<svg', '<svg class="i-send"')}</button></div></div>` : `<div class="composer pcclosed small mut">Este trabajo está ${esc(stageName(j).toLowerCase())}. El chat queda guardado.</div>`}`, true);
   $('#ht').textContent = 'Chat';
   const l = $('#plog'); if (l) l.scrollTop = l.scrollHeight;
@@ -3007,7 +3011,7 @@ ACT.confAcc = () => {
   closeSheet();
   Object.assign(j, {prov:o.pid, precio:o.precio, estado:'aceptado', etapa:0, hist:{0:Date.now()}, turno, when:turno ? slotLabel(turno) : o.when});
   j.msgs.push({f:'s', t:'Presupuesto aceptado' + (turno ? ' · turno ' + slotLabel(turno) : '')});
-  j.msgs.push({f:'p', t:`¡Gracias por elegirme! ${turno ? 'Nos vemos ' + whenTxt(turno) + '.' : 'Coordinemos el día por acá.'} Ya leí el resumen del caso.`});
+  if (!isUuid(j.prov)) j.msgs.push({f:'p', t:`¡Gracias por elegirme! ${turno ? 'Nos vemos ' + whenTxt(turno) + '.' : 'Coordinemos el día por acá.'} Ya leí el resumen del caso.`});
   save(); toast('Presupuesto aceptado'); render();
 };
 ACT.stage = k => {
@@ -3036,8 +3040,56 @@ function compareHTML(j, B) {
     <tr><td></td>${j.offers.map((o, i) => `<td><button class="btn p sm w" data-a="acc" data-v="${i}">Aceptar</button></td>`).join('')}</tr>
   </tbody></table></div><p class="hint">★ marca la mejor opción en cada fila. Deslizá para ver todos.</p>`;
 }
+// ---------- filtro del chat ----------
+// Teléfonos, mails, links, tarjetas e insultos no se mandan. La base repite el control (privado.tapar), así no se puede saltear.
+const NUM_PAL = 'cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa';
+const F_MAIL = /[\wáéíóúñ.+-]+\s*(@|\(at\)|\barroba\b)\s*[\w-]+(\s*(\.|\bpunto\b)\s*[a-z]{2,})*|(^|\s)@[\w.]{3,}/gi, F_LINK = /(https?:\/\/|www\.)\S+|\b[\w-]+\.(com|net|org|link|ly|me|io)(\.[a-z]{2})?(\/\S*)?(?!\w)/gi;
+const F_NUM = /\+?\(?\d[\d\s().,_*·-]{5,}\d/g, F_DICT = new RegExp(`(?:\\b(?:${NUM_PAL}|\\d{1,4})\\b[\\s,.-]*(?:\\by\\b\\s*)?){6,}`, 'gi');
+const F_INS = /(^|[^\wáéíóúñ])(hij[oa]s? de (re ?mil )?puta|hdp|la concha de (tu|su)|put[oa]s? de mierda|negr[oa]s? de mierda|sorete|mog[oó]lic[oa]|te voy a (matar|cagar a|romper la)|s[eé] d[oó]nde viv[ií]s)(?![\wáéíóúñ])/gi;
+const esTel = c => { const n = c.replace(/\b\d{1,4}[-.]\d{1,2}[-.]\d{1,4}\b|\b\d{1,3}\.\d{3}\b(?!\.?\d)/g, ' x ').replace(/\D/g, '').length; return n >= 8 && n !== 22; };   // 22 = CBU
+function tapar(p) {
+  const base = String(p || '').normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufe0f\u20e3]/g, '').replace(/(\d)[oO](?=\d)/g, '$10');
+  const t = base.replace(F_MAIL, ' [contacto oculto]').replace(F_LINK, '[link oculto]').replace(F_NUM, c => esTel(c) ? '[número oculto]' : c)
+    .replace(F_DICT, c => (c.match(/[a-záéíóú]{3,}/gi) || []).length >= 3 ? '[número oculto] ' : c).replace(F_INS, '$1•••');
+  return t === base ? String(p || '') : t.trim();
+}
+// Motivo por el que un texto no se puede mandar, o '' si está bien
+function motivoFiltro(t, previos = []) {
+  const x = tapar(t); if (/•••/.test(x)) return 'insulto'; if (x !== String(t || '')) return 'contacto';
+  if (/^[\d\s().+-]+$/.test(t)) { let n = t; for (const m of [...previos].reverse().slice(0, 4)) { if (m.f !== DB.cur.t || !/^[\d\s().+-]+$/.test(m.t)) break; n = m.t + n; } if (n.replace(/\D/g, '').length >= 8) return 'contacto'; }
+  return '';
+}
+const FILTRO_TXT = {contacto:'Para cuidarlos a los dos, no se pueden pasar teléfonos, mails ni links. Todo lo que hablen por acá queda guardado y les sirve si hay un problema.', insulto:'Ese mensaje no se puede mandar. Escribilo sin insultos ni amenazas.'};
+const RIESGO_PLATA = /adelant|\bseña\b|por anticipado|tarjeta|clave|contraseña|c[oó]digo de (seguridad|verificaci[oó]n)/i;
+function avisoChat(t) {
+  const l = $('#plog'); if (!l) return toast(t); l.querySelectorAll('.pcwarn[role=alert]').forEach(x => x.remove());
+  const d = document.createElement('div'); d.className = 'pcwarn'; d.setAttribute('role', 'alert'); d.textContent = t; l.insertBefore(d, l.querySelector('.chint')); requestAnimationFrame(() => l.scrollTop = l.scrollHeight);
+}
+// Denunciar y bloquear
+let SEG = {pausada:false, bloqueos:[]};
+async function cargarSeg() { if (!CLOUD || !SB) return; const r = await SB.rpc('mi_seguridad'); if (!r.error && r.data) SEG = r.data; }
+const otroDe = j => DB.cur.t === 'u' ? j.prov : j.uid, bloqueado = id => SEG.bloqueos.some(b => b.id === id);
+ACT.cuidado = () => { const j = DB.jobs.find(x => x.id === V.job); if (!j) return; const n = esc(first(DB.cur.t === 'u' ? provInfo(j.prov).n : j.un)), b = bloqueado(otroDe(j));
+  sheet(`<h2>¿Tuviste un problema con ${n}?</h2><p class="mut">No le avisamos que lo denunciaste. Si varias personas denuncian la misma cuenta, se pausa.</p>
+   <div class="opcs">${[['adelanto', 'Me pidió plata por adelantado'], ['por_afuera', 'Quiere arreglar por afuera de HandyGo'], ['maltrato', 'Me insultó o me amenazó'], ['no_vino', DB.cur.t === 'u' ? 'No vino o no terminó el trabajo' : 'No estaba o no me pagó'], ['otro', 'Otro motivo']].map(([k, t]) => `<label><input type="radio" name="mot" value="${k}"><span>${t}</span></label>`).join('')}</div>
+   <label class="f" for="denTxt" style="margin-top:12px">Contanos qué pasó (opcional)<textarea id="denTxt" rows="2" maxlength="500"></textarea></label>
+   <div class="stack" style="margin-top:16px"><button class="btn p w" data-a="denunciar">Enviar denuncia</button><button class="btn ${b ? 'g' : 'bad'} w" data-a="bloq" data-v="${b ? '0' : '1'}">${b ? 'Desbloquear' : 'Bloquear'} a ${n}</button></div>
+   <p class="hint" style="text-align:center">Si estás en peligro, llamá al 911.</p>`); };
+ACT.denunciar = async (v, btn) => {
+  const j = DB.jobs.find(x => x.id === V.job), m = $('input[name=mot]:checked'); if (!m) return toast('Elegí un motivo');
+  const t = $('#denTxt').value.trim();
+  if (CLOUD && isUuid(otroDe(j))) { const done = busy(btn, 'Enviando…'), {error} = await SB.rpc('denunciar', {p_job:j.id, p_motivo:m.value, p_texto:t || null}); done(); if (error) return toast('No se pudo enviar. Probá de nuevo.'); }
+  closeSheet(); toast('Recibimos tu denuncia');
+};
+ACT.bloq = async (v, btn) => {
+  const j = DB.jobs.find(x => x.id === V.job), id = otroDe(j), si = v === '1';
+  if (CLOUD && isUuid(id)) { const done = busy(btn, 'Guardando…'), {error} = await SB.rpc('bloquear', {p_otro:id, p_si:si}); done(); if (error) return toast('No se pudo guardar. Probá de nuevo.'); }
+  SEG.bloqueos = SEG.bloqueos.filter(b => b.id !== id); if (si) SEG.bloqueos.push({id, nombre:DB.cur.t === 'u' ? provInfo(id).n : j.un});
+  closeSheet(); toast(si ? 'Bloqueado: no se pueden escribir' : 'Desbloqueado'); render();
+};
 ACT.msg = () => {
   const j = DB.jobs.find(x => x.id === V.job), i = $('#mi'), t = i.value.trim(); if (!t) return;
+  const mf = motivoFiltro(t, j.msgs); if (mf) return avisoChat(FILTRO_TXT[mf]);
   const m = {f:DB.cur.t, t}; j.msgs.push(m); markUnseen(j, DB.cur.t === 'u' ? j.prov : j.uid); save();
   if (pchatAdd(j, m)) { i.value = ''; i.style.height = 'auto'; i.focus(); } else render();
   const auto = DB.cur.t === 'u' ? PROVS.some(p => p.id === j.prov) : j.uid === 'demo';
@@ -3089,7 +3141,7 @@ function vConv(j) {
   let h = `<button class="back" data-a="backJob">${ico('back')} Clientes</button>
    <div class="card convhead"><div class="top2">${avatar(j.un, cu.foto, 'lg')}<div style="flex:1;min-width:0"><h2 style="margin:0">${esc(j.un)}</h2><span class="small mut">${esc(j.zona)}</span>
      <div class="small mut">${juntos > 1 ? `${juntos} trabajos juntos` : 'Primer trabajo juntos'}</div></div></div>
-     ${cu.dir || cu.tel ? `<div class="cdata">${cu.dir ? `<span>${ico('pin')} ${esc(cu.dir)}</span>` : ''}${cu.tel ? `<span>${ico('phone')} ${esc(cu.tel)}</span>` : ''}</div>` : ''}</div>
+     ${cu.dir ? `<div class="cdata"><span>${ico('pin')} ${esc(cu.dir)}</span></div>` : ''}</div>
    <button class="card convjob" data-a="convPedido">${fotoCaso(j, 'sm')}<span class="ct"><b>${esc(j.caso)}</b>
      <span class="small mut">${j.turno && j.estado === 'aceptado' ? esc(slotLabel(j.turno)) + ' · ' : ''}${money(j.precio || 0)} · ${stageName(j)}</span></span><span class="textlink">Ver pedido</span></button>
    <div class="sec"><h3 class="sh">Mensajes</h3>${(() => { const last = [...j.msgs].reverse().find(m => m.f !== 's');
@@ -3308,7 +3360,7 @@ function vEditProv() {
     ${fotoPicker('editFoto', 'edit', EDIT.foto)}
     ${inp('e_nombre', 'Nombre y apellido', keep('e_nombre', u.nombre), 'text', '', verificado(u) ? 'Es el de tu identidad verificada: no se puede cambiar.' : '')}
     ${inp('e_usuario', 'Nombre de usuario', keep('e_usuario', u.usuario || ''), 'text', 'Ej: juan.plomero', 'Para ingresar sin el mail')}
-    ${inp('e_tel', 'Celular', keep('e_tel', u.tel || ''), 'tel', '11 2345 6789', 'Solo lo ve el cliente cuando confirma un trabajo, para coordinar.')}
+    ${inp('e_tel', 'Celular', keep('e_tel', u.tel || ''), 'tel', '11 2345 6789', 'Solo para ingresar a tu cuenta. No se lo mostramos a nadie.')}
     ${inp('e_zona', 'Barrio o zona donde trabajás', keep('e_zona', u.zona))}${foot}`);
   if (k === 'present') {
     const sug = [...new Set([...(ESP_SUG[u.rubro] || []), ...EDIT.esp])];
@@ -3387,6 +3439,7 @@ ACT.offer = () => {
   const sl = [...document.querySelectorAll('input[name="oslot"]:checked')].map(x => x.value);
   if (!sl.length) { toast('Elegí al menos un turno'); return; }
   const inc = [...document.querySelectorAll('input[name="oinc"]:checked')].map(x => x.value);
+  const mf = motivoFiltro($('#pm').value.trim()); if (mf) { toast(mf === 'insulto' ? 'Sacá los insultos del mensaje' : 'Sacá el teléfono, mail o link del mensaje'); $('#pm').focus(); return; }
   me().incDef = inc;
   const o = {pid:DB.cur.id, precio:pr, slots:sl, when:slotLabel(sl[0]), inc, msg:$('#pm').value.trim() || 'Hola, leí el resumen y puedo tomar el trabajo.'};
   j.offers.push(o); save(); toast('Presupuesto enviado'); V.job = null; V.tab = 'trab'; V.trabSeg = 'presu'; render();
@@ -3529,7 +3582,7 @@ function vEdit() {
     ${fotoPicker('editFoto', 'edit', EDIT.foto)}
     ${inp('e_nombre', 'Nombre y apellido', cur.nombre, 'text', '', verificado(u) ? 'Es el de tu identidad verificada: no se puede cambiar.' : '')}
     ${inp('e_usuario', 'Nombre de usuario', cur.usuario, 'text', 'Ej: sofi.martinez', 'Para ingresar sin el mail')}
-    ${inp('e_tel', 'Celular (opcional)', cur.tel, 'tel', '11 2345 6789', 'Solo lo ve el profesional cuando confirmás un trabajo, para coordinar.')}
+    ${inp('e_tel', 'Celular (opcional)', cur.tel, 'tel', '11 2345 6789', 'Solo para ingresar a tu cuenta. No se lo mostramos a nadie.')}
     ${inp('e_zona', p ? 'Zona donde trabajás' : 'Barrio', cur.zona)}
     ${p ? `
     ${inp('e_mat', 'Matrícula', cur.mat, 'text', '', ['Gas', 'Electricidad'].includes(u.rubro) ? 'Obligatoria para ' + u.rubro : 'Opcional en ' + u.rubro)}
@@ -3597,7 +3650,8 @@ ACT.legal = () => sheet(`<span class="eyebrow">Versión ${LEGAL_V}</span><h2>Té
   <li>Tu ubicación, solo si la compartís, para mostrarte comercios cercanos. No la guardamos.</li></ul>
   <h3>Para qué los usamos</h3>
   <ul><li>Para que la app funcione: armar el resumen del caso, mostrarlo a los profesionales de tu rubro y zona, y permitir el contacto entre las partes.</li>
-  <li>Tu dirección y tu celular solo los ve el profesional que contratás.</li>
+  <li>Tu dirección solo la ve el profesional que contratás. Tu celular no se lo mostramos a nadie.</li>
+  <li>Los mensajes entre clientes y profesionales pasan por un filtro automático que oculta teléfonos, mails, links, números de tarjeta e insultos. Las denuncias se guardan y pueden pausar una cuenta.</li>
   <li>No vendemos tus datos.</li></ul>
   <h3>Servicios que usamos</h3>
   <p>Para guardar los datos y responder al asistente usamos proveedores externos de nube e inteligencia artificial (Supabase, Vercel, Google Gemini, Groq y Cloudflare). Las fotos de herramientas y piezas tienen sus autores y licencias en Perfil → Ayuda y cuenta, y el mapa usa datos de OpenStreetMap. Lo que escribís, fotografiás o grabás en el asistente se envía a esos servicios para procesarlo. No incluyas datos sensibles en tus consultas.</p>
@@ -3650,8 +3704,10 @@ ACT.doDelAcc = async (v, btn) => {
   closeSheet(); toast('Cuenta eliminada'); cloudLogout();
 };
 ACT.ayuda = () => { const row = (a, ic, t) => `<button data-a="${a}">${ico(ic)}<span>${t}</span>${flecha()}</button>`;
-  sheet(`<h2>Ayuda y cuenta</h2><div class="settings">${row('verTutorial', 'eye', 'Ver el tutorial de nuevo')}${row('legal', 'shield', 'Términos y privacidad')}${row('creditos', 'cam', 'Créditos de imágenes')}${row('reset', 'trash', 'Borrar datos de este dispositivo')}</div>
+  sheet(`<h2>Ayuda y cuenta</h2><div class="settings">${row('verTutorial', 'eye', 'Ver el tutorial de nuevo')}${row('legal', 'shield', 'Términos y privacidad')}${row('creditos', 'cam', 'Créditos de imágenes')}${SEG.bloqueos.length ? row('bloqueados', 'alert', 'Cuentas bloqueadas') : ''}${row('reset', 'trash', 'Borrar datos de este dispositivo')}</div>
    <button class="dangerlink" data-a="delAcc">Eliminar cuenta</button>`); };
+ACT.bloqueados = () => sheet(`<h2>Cuentas bloqueadas</h2><div class="settings">${SEG.bloqueos.map(b => `<button data-a="desbloq" data-v="${esc(b.id)}"><span>${esc(b.nombre || 'Cuenta')}</span><span class="textlink" style="margin-left:auto">Desbloquear</span></button>`).join('')}</div><button class="btn g w" style="margin-top:16px" data-a="close">Cerrar</button>`);
+ACT.desbloq = async id => { if (CLOUD && isUuid(id)) { const {error} = await SB.rpc('bloquear', {p_otro:id, p_si:false}); if (error) return toast('No se pudo guardar. Probá de nuevo.'); } SEG.bloqueos = SEG.bloqueos.filter(b => b.id !== id); toast('Desbloqueado'); SEG.bloqueos.length ? ACT.bloqueados() : closeSheet(); };
 ACT.verTutorial = () => { closeSheet(); ACT.tourAgain(); };
 function tail() {
   const row = (a, ic, t) => `<button data-a="${a}">${ico(ic)}<span>${t}</span>${ico('back').replace('<svg', '<svg class="go"')}</button>`;
@@ -3724,6 +3780,7 @@ async function cloudLoad() {
   DB.jobs = js.data.map(r => limpiarPedido({...r.data, id:r.id})).filter(Boolean);
   SNAP = {jobs:{}, me:null}; DB.jobs.forEach(snapJob); SNAP.me = JSON.stringify(me());
   subscribe();
+  SEG = {pausada:false, bloqueos:[]}; cargarSeg().then(() => { if (SEG.pausada) sheet('<h2>Tu cuenta está pausada</h2><p class="mut">Recibimos varias denuncias. Podés ver tus trabajos y terminar los que tenés, pero no mandar mensajes, presupuestos ni pedidos nuevos.</p><button class="btn g w" style="margin-top:16px" data-a="close">Entendido</button>'); else if (SEG.bloqueos.length) softRender(); }).catch(() => {});
   return true;
 }
 function addProfile(r) {
@@ -3813,6 +3870,7 @@ async function cloudSync() {
   if (bad.length) {
     console.warn('Sincronización:', bad.map(r => r.error));
     if (navigator.onLine === false || bad.some(r => /fetch|network|Failed/i.test(String((r.error && r.error.message) || r.error)))) { undo.forEach(f => f()); if (UNDO_ME) UNDO_ME(); netUI(); }
+    else if (bad.some(r => /bloqueado|cuenta_pausada/.test(String(r.error && r.error.message)))) { toast(bad.some(r => /cuenta_pausada/.test(String(r.error.message))) ? 'Tu cuenta está pausada: no se pudo enviar.' : 'No se pudo enviar: no se pueden escribir entre ustedes.'); cloudLoad().then(render).catch(() => {}); }
     else toast(bad.some(r => /falta_verificar/.test(String(r.error && r.error.message))) ? 'Verificá tu identidad en tu perfil para mandar presupuestos.' : 'No se pudo guardar un cambio. Intentá de nuevo.');
   }
   UNDO_ME = null;
