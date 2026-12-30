@@ -81,3 +81,7 @@ HandyGo+ queda en "Próximamente" hasta conectar el cobro. En el modo local de d
 ## Chat seguro
 `supabase/chat-seguro.sql` (después de `seguridad.sql`, con la app ya publicada): teléfonos, mails, links, tarjetas e insultos se ocultan en pedidos, presupuestos, mensajes y perfiles.
 Tres personas distintas con un trabajo aceptado pausan una cuenta. Las denuncias están en `privado.denuncias`; para reactivar una cuenta: `delete from privado.pausadas where uid = '...'` y borrar o revisar sus denuncias.
+
+## Consultas de Handy
+`supabase/consultas.sql`: el servidor descuenta 1 consulta por problema (`chat_cobrar`). Las emergencias, los frenos de seguridad, las dudas de la app y lo que está fuera de tema no gastan.
+La app nueva funciona con y sin este cambio en la base; hasta aplicarlo, el control queda del lado de la app.

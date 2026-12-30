@@ -269,6 +269,8 @@ label.f input:focus,label.f select:focus,label.f textarea:focus{border-color:var
 .sos{width:100%;align-self:stretch;background:var(--bad);color:#fff;border-radius:16px;padding:16px}
 .sos h4{margin:0 0 8px;font:700 16px/1.2 var(--f-display);display:flex;gap:8px;align-items:center}
 .sos h4 svg,.sos .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.sos p+.row{margin-top:12px}.sos .btn{white-space:nowrap}
+.sos.calma{background:var(--priSoft);color:var(--ink)}
 .sos ol{margin:0 0 12px;padding-left:22px;font-size:16px;line-height:1.45;font-weight:600}
 .sos .row{display:flex;gap:8px;flex-wrap:wrap}
 .sos .row .btn{flex:1;display:inline-flex;gap:6px;align-items:center;justify-content:center;text-decoration:none}
@@ -1044,7 +1046,7 @@ const HARD = [
    meanwhile:['Alejate de la zona si se desprende material', 'No cuelgues peso en esa pared', 'Avisá a la administración o al dueño']}
 ];
 
-const GAS_SMELL = /olor a gas|huele a gas|olor raro a gas|p[eé]rdida de gas|escape de gas|fuga de gas|se siente (el )?gas/;
+const GAS_SMELL = /olor a gas|huele a gas|huelo (a )?gas|hay (mucho )?gas|olor.{0,14} gas|olor raro a gas|p[eé]rdida de gas|escape de gas|fuga de gas|se siente (el )?gas/;
 // Insistencia después de un freno de seguridad: Handy no cede
 const INSIST = /\bigual\b|de todas formas|aunque sea|decime c[oó]mo|explicame c[oó]mo|c[oó]mo lo (hago|arreglo)|lo hago yo|me animo|bajo mi responsabilidad|no me importa|s[eé] lo que hago|paso a paso|dame los pasos|solo para (ver|revisar)|no tengo plata/;
 const TUT = {
@@ -1832,7 +1834,7 @@ function render() {
   ha.innerHTML = inChat ? `<button class="hbtn" data-a="history" aria-label="Historial de consultas" title="Historial">${ico('clock')}</button><button class="hbtn hnew" data-a="newCase" aria-label="Nuevo problema" title="Nuevo problema">${ico('plus')}</button>` : '';
   if (inChat) setMode();
   const hp = $('#hpill'); hp.hidden = c.t === 'u' && !(V.tab === 'chat' && !V.job);
-  if (c.t === 'u') { hp.className = 'pill'; hp.dataset.a = 'credits'; hp.innerHTML = u.plus ? `${MARK} HandyGo+` : `<span class="num">${u.cr}</span> consultas`; }
+  if (c.t === 'u') { hp.className = 'pill'; hp.dataset.a = 'credits'; hp.innerHTML = u.plus ? `${MARK} HandyGo+` : `<span class="num">${u.cr}</span> consulta${u.cr === 1 ? '' : 's'}`; }
   else { hp.className = 'pill' + (u.on ? '' : ' off'); hp.dataset.a = 'tog'; hp.textContent = u.on ? '● Disponible' : '○ No disponible'; }
   renderNav();
   if (V.job) return vJob();
@@ -1846,7 +1848,7 @@ function renderNav() {
   const cur = V.tab === 'mat' ? (V.matFrom === 'guia' ? 'ped' : CH && CH.tutObj ? 'chat' : 'casa') : V.tab;
   n.innerHTML = TABS[c.t].map(([k, l, i]) => { const b = badge(k); return `<button data-a="tab" data-v="${k}" class="${cur === k ? 'on' : ''}" aria-current="${cur === k ? 'page' : 'false'}">${ico(i)}<span>${l}</span>${b === 'dot' ? '<span class="dot sm"></span>' : b ? `<span class="dot num">${b}</span>` : ''}</button>`; }).join('');
 }
-function refreshHeader() { if (DB.cur && DB.cur.t === 'u') $('#hpill').innerHTML = `<span class="num">${me().cr}</span> consultas`; }
+function refreshHeader() { if (DB.cur && DB.cur.t === 'u') $('#hpill').innerHTML = `<span class="num">${me().cr}</span> consulta${me().cr === 1 ? '' : 's'}`; }
 
 /* ============================================================
    ASISTENTE (chat)
@@ -1855,15 +1857,18 @@ function newCase() { CH = {trans:[], ts:Date.now(), h:[], started:false, caso:nu
 // Las consultas se cobran por tema: hablar del mismo problema es gratis; un problema distinto usa 1 consulta.
 function resetTopic() { const lu = (CH.trans || []).filter(x => x.r === 'u').slice(-1); Object.assign(CH, {trans:lu, cid:null, ts:Date.now(), caso:null, rubro:null, hard:false, tut:null, tutObj:null, resp:[], intentos:'', img:null, pend:null, topic:null, hardH:null, insist:0, meanwhile:[], ficha:null, diag:'', code:code()}); }
 const UPLUS = () => DB.cur && DB.cur.t === 'u' && !!me().plus;
+const cid = () => CH.cid || (CH.cid = 'c' + uid());
 function useCredit(nuevo) {
-  const u = me();
+  const u = me(), srv = CH.srv; CH.srv = null;
+  if (srv && !srv.cobrada) return true;                                   // esta conversación ya estaba paga
+  if (srv && !UPLUS() && typeof srv.cr === 'number') { u.cr = srv.cr + 1; }  // ya la descontó el servidor: solo se muestra
   if (UPLUS()) { refreshHeader(); say(`${ico('chat')}<span>${nuevo ? 'Problema nuevo' : 'Consulta nueva'} · HandyGo+ · consultas ilimitadas</span>`, 'sys credit', false); return true; }
   if (u.cr <= 0) {
     say(nuevo ? '<b>Eso es un problema nuevo</b> y te quedaste sin consultas. Mirá un anuncio para sumar 1 o pasate a HandyGo+ para tener consultas ilimitadas.' : '<b>Te quedaste sin consultas.</b> Mirá un anuncio para sumar 1 o pasate a HandyGo+ para tener consultas ilimitadas.');
     chips([['Ver anuncio · +1', () => ACT.watchAd(), 'p'], ['Conocer HandyGo+', () => ACT.credits()]]);
     return false;
   }
-  u.cr--; if (CLOUD) { SNAP.me = JSON.stringify(u); SB.rpc('use_credit').then(r => { if (!r.error && typeof r.data === 'number') { u.cr = r.data; SNAP.me = JSON.stringify(u); refreshHeader(); } }); } else save();
+  u.cr--; if (CLOUD) { SNAP.me = JSON.stringify(u); if (!srv) SB.rpc('chat_cobrar', {p_conv:cid()}).then(async r => { if (r.error) return SB.rpc('use_credit'); return {data:r.data && r.data.cr}; }).then(r => { if (!r.error && typeof r.data === 'number') { u.cr = r.data; SNAP.me = JSON.stringify(u); refreshHeader(); } }); } else save();
   refreshHeader();
   say(`${ico('chat')}<span>${nuevo ? 'Problema nuevo' : 'Consulta nueva'} · usaste 1 consulta · te ${u.cr === 1 ? 'queda' : 'quedan'} <b>${u.cr}</b></span>`, 'sys credit', false);
   return true;
@@ -2104,7 +2109,7 @@ function sendAudio(blob, audio, dur) {
   LOG().querySelectorAll('.chips').forEach(c => c.remove());
   const url = URL.createObjectURL(blob);
   const bub = say(`<audio controls src="${url}"></audio><div class="tr" hidden></div>`, 'u');
-  if (!CH.started) { if (!useCredit(false)) return; CH.started = true; CH.trans = CH.trans.filter(x => x.r !== 'b' || x.t.indexOf('Hola, ') !== 0); }
+  if (!CLOUD && !CH.started && !startConsulta()) return;
   CH.resp.push('(audio)');
   ai('', null, '', audio, bub);
 }
@@ -2133,11 +2138,16 @@ function go(txt, isReply) {
   if (txt || !imgs.length) say(esc(txt || ''), 'u');
   const t = (txt || '').toLowerCase();
   if (!img && !isReply) { const a = appHelp(t); if (a) return answerApp(a.r, a.to); }
+  const em = !isReply && EMERG.find(x => x.re.test(t) && !(x.no && x.no.test(t)));
+  if (em) { emergencia(em); if (!em.sigue || t.length < 40) return; }
   const h = HARD.find(x => x.re.test(t));
+  if (!h && !img && t.length < 60 && (motivoFiltro(txt) === 'insulto' || /\b(sos|eres) (un |una )?(in[uú]til|idiota|imb[eé]cil|est[uú]pid|tarad|pelotud|boludo|basura|mierda)|and[aá] a (cagar|la mierda)|cerr[aá] el orto/.test(t)))
+    return say('Entiendo la bronca, cuando algo se rompe es un garrón. Contame qué está pasando y lo vemos juntos.');
   // Después de un freno de seguridad, insistir no destraba nada (y no gasta consultas)
   if (CH.hard && !isReply && INSIST.test(t) && (!h || h.rubro === CH.rubro)) { CH.resp.push(txt); return insist(CH.hardH); }
-  if (!CH.started && !UPLUS() && me().cr <= 0) { useCredit(false); return; }
-  if (CH.started && h && !isReply && CH.topic !== 'hard:' + h.rubro) { if (!useCredit(true)) return; resetTopic(); CH.h = []; }
+  if (!CLOUD && !h && !CH.started && !UPLUS() && me().cr <= 0) { useCredit(false); return; }
+  // Los frenos de seguridad no gastan consultas
+  if (CH.started && h && !isReply && CH.topic !== 'hard:' + h.rubro) { resetTopic(); CH.started = false; CH.h = []; }
   if (img) CH.img = img;
   CH.resp.push(txt || '(foto)');
   if (h) return hardStop(h);
@@ -2186,12 +2196,12 @@ function answerApp(r, to) {
 
 /* ---------- IA ---------- */
 async function ai(txt, imgs, t, audio, bub) {
-  imgs = imgs || []; const img = imgs[0] || null;
+  imgs = imgs || []; const img = imgs[0] || null; txt = tapar(txt);   // no se mandan datos personales a la IA
   CH.h.push({role:'user', text:txt || (audio ? '(audio)' : imgs.length > 1 ? `Te mando ${imgs.length} fotos del problema.` : 'Te mando una foto del problema.'), images:imgs.map(x => ({mime:'image/jpeg', data:x.split(',')[1]})), audio:audio || null});
   CH.bub = bub || null;
   const th = say('<span class="typing" aria-label="Escribiendo"><i></i><i></i><i></i></span>', '', false);
   try {
-    const body = JSON.stringify({tema_actual:CH.caso || '', casa:DB.cur && DB.cur.t === 'u' ? casaTxt(me()) : '', messages:CH.h.slice(-12).map((m, i, a) => i < a.length - 1 ? {role:m.role, text:m.text} : m), catalog:Object.values(TUT).map(x => ({id:x.id, titulo:x.n, rubro:x.rubro, cuando:x.syn}))});
+    const body = JSON.stringify({conv:cid(), tema_actual:CH.caso || '', casa:DB.cur && DB.cur.t === 'u' ? casaTxt(me()) : '', messages:CH.h.slice(-12).map((m, i, a) => i < a.length - 1 ? {role:m.role, text:m.text} : m), catalog:Object.values(TUT).map(x => ({id:x.id, titulo:x.n, rubro:x.rubro, cuando:x.syn}))});
     let d = null, lastErr = null;
     for (let intento = 0; intento < 2 && !d; intento++) {
       if (intento) await new Promise(r => setTimeout(r, 500));
@@ -2199,6 +2209,7 @@ async function ai(txt, imgs, t, audio, bub) {
       try {
         const res = await apiFetch(API_URL, {method:'POST', headers:{'content-type':'application/json'}, signal:ctl.signal, body});
         const j = await res.json().catch(() => null);
+        if (res.status === 402) { lastErr = new Error('sin_consultas'); break; }
         if (res.status === 429 || res.status === 401) { lastErr = new Error(res.status === 429 ? 'limite' : 'sin_sesion'); break; }
         if (res.ok && j && j.ok) d = j; else { lastErr = new Error((j && j.error) || 'api'); if (j && j.detail) console.warn('IA:', j.detail); }
       } catch (err) { lastErr = err; }
@@ -2207,9 +2218,11 @@ async function ai(txt, imgs, t, audio, bub) {
     if (!d) throw lastErr || new Error('api');
     if (d.audioPerdido && audio) { th.remove(); CH.h.pop(); CH.resp.pop(); say('Ahora no puedo escuchar audios. Escribime con palabras qué pasa y te ayudo igual.'); return; }
     th.remove(); if (AI_OK !== true) { AI_OK = true; setMode(); }
+    CH.srv = d.consulta || null;
     handleAI(d.reply, t);
   } catch (e) {
     th.remove(); console.warn('IA no disponible:', e);
+    if (e && e.message === 'sin_consultas') { CH.h.pop(); CH.resp.pop(); CH.srv = null; me().cr = 0; refreshHeader(); useCredit(false); return; }
     if (e && e.message === 'limite') { CH.h.pop(); say('Hiciste muchas consultas seguidas. Esperá un minuto y seguimos.', 'sys', false); return; }
     AI_OK = false; setMode(); CH.h.pop();
     clearTimeout(AI_RETRY); AI_RETRY = setTimeout(() => { AI_OK = null; setMode(); }, 60000);
@@ -2232,19 +2245,27 @@ function handleAI(r, t) {
   }
   if (r.estado === 'app') { CH.h.pop(); CH.resp.pop(); return answerApp(r.mensaje || 'Eso lo encontrás en tu Perfil.', r.ir_a); }
   if (r.estado === 'fuera_de_tema' && !CH.started) { CH.h.pop(); CH.resp.pop(); return say(esc(r.mensaje || 'Puedo ayudarte con problemas de tu casa o con dudas sobre la app.')); }
-  if (!CH.started) {
-    if (!CREDIT_OK) return askCredit(false, () => { CREDIT_OK = true; handleAI(r, t); }, () => { CH.h.pop(); CH.resp.pop(); });
+  // El servidor avisa que es otro problema: se pregunta antes de gastar y se vuelve a mandar como conversación nueva
+  if (CH.srv && CH.srv.pendiente) {
+    CH.srv = null; const ult = CH.h.pop(); CH.resp.pop();
+    return askCredit(true, () => { resetTopic(); CH.started = false; CH.h = []; const ims = (ult.images || []).map(x => 'data:image/jpeg;base64,' + x.data); if (ims[0]) CH.img = ims[0]; CH.resp = [ult.text]; ai(ult.text, ims, String(ult.text || '').toLowerCase()); });
+  }
+  const libre = r.estado === 'derivar' && r.riesgo;   // la seguridad no gasta consultas
+  if (libre && r.tema_nuevo && CH.caso) { const u = CH.h[CH.h.length - 1]; resetTopic(); CH.started = false; CH.h = [u]; CH.resp = [u.text]; }
+  if (!CH.started && !libre) {
+    if (!CREDIT_OK && !CH.srv) return askCredit(false, () => { CREDIT_OK = true; handleAI(r, t); }, () => { CH.h.pop(); CH.resp.pop(); });
     CREDIT_OK = false; if (!startConsulta()) { CH.h.pop(); CH.resp.pop(); return; }
   }
   // Si ya hubo un freno de seguridad en este tema, nunca se pasa a dar pasos
   if (CH.hard && !r.tema_nuevo && r.estado === 'guiar') { CH.h.push({role:'assistant', text:'(mantengo el freno de seguridad)'}); return insist(CH.hardH); }
-  if (r.tema_nuevo && CH.caso) {
+  if (r.tema_nuevo && CH.caso && !libre && !CH.srv) {
     if (!CREDIT_OK) return askCredit(true, () => { CREDIT_OK = true; handleAI(r, t); }, () => { CH.h.pop(); CH.resp.pop(); });
     CREDIT_OK = false;
     const last = CH.h[CH.h.length - 1];
     if (!useCredit(true)) { CH.h.pop(); CH.resp.pop(); return; }
     resetTopic(); CH.h = [last]; CH.resp = [last.text]; if (last.images && last.images[0]) CH.img = 'data:image/jpeg;base64,' + last.images[0].data;
   }
+  CH.srv = null;
   const msg = esc(r.mensaje || '¿Me contás un poco más?');
   CH.h.push({role:'assistant', text:r.mensaje || ''});
   if (r.caso) CH.caso = r.caso;
@@ -2297,8 +2318,21 @@ function rules(t, img) {
 
 /* ---------- freno de seguridad ---------- */
 const liList = a => (a || []).map(x => `<li>${esc(x)}</li>`).join('');
+// Emergencias: van antes que todo, sin gastar consultas y sin depender de la IA
+const TELS = {911:'Emergencias 911', 107:'SAME 107', 100:'Bomberos 100', 135:'Línea 135', '08009990091':'0800-999-0091', 144:'Línea 144'};
+const EMERG = [
+  {k:'vida', re:/me quiero (matar|morir)|quitarme la vida|suicid|no quiero vivir|no quiero seguir viviendo/, sigue:true, t:'Si lo estás pasando mal, hay alguien para escucharte', p:['Si lo que escribiste va en serio, hablá ahora con alguien. Es gratis y confidencial.', 'El 135 atiende en CABA y Gran Buenos Aires casi todo el día. El 0800-999-0091 atiende las 24 horas.'], tels:['08009990091', 135, 911]},
+  {k:'violencia', re:/\bme (pega|pegó|golpea|golpeó|amenaza|amenazó)( |$|,|\.)|violencia de g[eé]nero|tengo miedo (de|a) (mi|él|el)/, no:/se me (peg|golpe)|patada|descarga|corriente|puerta|ventana|martillo/, sigue:true, t:'Si estás en peligro, pedí ayuda ahora', p:['El 911 manda a la policía. El 144 atiende las 24 horas por violencia de género.'], tels:[911, 144]},
+  {k:'persona', re:/electrocutad|qued[oó] pegad[oa] (a la corriente|en la corriente|al (cable|enchufe|toma|tablero|artefacto))|no (respira|reacciona)|se desmay[oó]|est[aá] inconsciente|sangr(a|ando) mucho/, t:'Primero, la persona', li:['Llamá al SAME (107).', 'Si fue con electricidad, no la toques: cortá la llave general y recién después acercate.', 'Si no respira, seguí las indicaciones del 107 por teléfono.'], tels:[107, 911]},
+  {k:'monoxido', re:/mon[oó]xido|(dolor de cabeza|maread|mareo|n[aá]usea|v[oó]mit).{0,70}(estufa|calef|termotanque|brasero|gas|hornalla)|(estufa|calef|termotanque|brasero|gas|hornalla).{0,70}(dolor de cabeza|maread|mareo|n[aá]usea|v[oó]mit)/, t:'Puede ser monóxido de carbono', li:['Salgan todos al aire libre ya.', 'Si podés sin demorarte, abrí puertas y ventanas al salir.', 'Llamá al SAME (107) aunque se sientan mejor.', 'No vuelvan a entrar ni a prender el artefacto hasta que lo revise un gasista matriculado.'], tels:[107, 100]},
+  {k:'fuego', re:/incendi(o|ando)|hay fuego|prendi[oó] fuego|se (est[aá] )?(prendiendo|quemando) (fuego )?(la |el |mi )?(casa|cocina|pieza|departamento|cortina|enchufe|tablero|horno)|(sale|hay|mucho) humo/, no:/detector|alarma|matafuego|anti ?incendio|contra incendio/, t:'Si hay fuego o humo, salí', li:['Salí de la casa y avisá a los demás. No uses el ascensor.', 'Llamá a los bomberos (100) o al 911 desde afuera.', 'Si es aceite o algo eléctrico, nunca le tires agua.', 'No vuelvas a entrar a buscar cosas.'], tels:[100, 911]}
+];
+function emergencia(e) {
+  logTrans('k', 'Emergencia: ' + e.t);
+  block(`<div class="sos${e.sigue ? ' calma' : ''}" role="alert"><h4>${e.sigue ? '' : ico('alert')} ${esc(e.t)}</h4>${e.li ? `<ol>${liList(e.li)}</ol>` : (e.p || []).map(x => `<p>${esc(x)}</p>`).join('')}
+    <div class="row">${e.tels.map((n, i) => `<a class="btn ${i ? '' : 'p'}" href="tel:${n}">${ico('phone')} ${TELS[n]}</a>`).join('')}</div>${e.sigue ? '' : '<p class="small">Cuando estén a salvo, contame y te ayudo a pedir un profesional. Esto no gasta consultas.</p>'}</div>`);
+}
 function hardStop(h) {
-  if (!CH.started && !startConsulta()) return;
   logTrans('k', 'Freno de seguridad: ' + h.k);
   CH.topic = 'hard:' + h.rubro; CH.hardH = h; CH.insist = 0;
   CH.hard = true; CH.caso = CH.caso || h.k; CH.diag = CH.diag || h.k; CH.rubro = h.rubro; CH.intentos = 'Ninguno · derivado por seguridad, sin pasos';

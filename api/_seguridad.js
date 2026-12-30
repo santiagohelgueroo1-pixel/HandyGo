@@ -10,7 +10,7 @@
 const crypto = require('crypto');
 
 // Límites por cuenta: [por minuto, por día]
-const LIMITES = { chat: [12, 250], img: [20, 200], places: [10, 120], verif: [6, 40] };
+const LIMITES = { chat: [12, 120], img: [20, 200], places: [10, 120], verif: [6, 40] };
 
 // ---------- Origen ----------
 function origenValido(req) {
