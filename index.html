@@ -255,23 +255,21 @@ label.f input:focus,label.f select:focus,label.f textarea:focus{border-color:var
 .mode.off i{background:var(--mut)}
 
 /* ---------- freno de seguridad ---------- */
-.stop{border:2px solid var(--acc);background:var(--surface);border-radius:16px;overflow:hidden;width:100%;max-width:100%;align-self:stretch}
-.stop .stripe{height:12px;background:repeating-linear-gradient(-45deg,var(--acc) 0 12px,#1E2A24 12px 24px)}
-.stop .in{padding:16px}
-.stop h4{margin:0 0 8px;font:700 24px/1 var(--f-display);color:var(--warnInk);display:flex;gap:8px;align-items:center}
-.stop h4 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.stop p{margin:8px 0;font-size:16px}
-.stop .now{background:var(--warnSoft);color:var(--warnInk);border-radius:10px;padding:12px 12px;font-size:14px;font-weight:600;margin:12px 0}
-.stop .rule{font-size:12px;color:var(--mut);margin-top:12px}
-.stop h5{margin:16px 0 4px;font:600 14px/1.3 var(--f-body)}
+.stop{flex:none;width:100%;align-self:stretch;background:var(--warnSoft);border-radius:16px;padding:14px 16px}
+.stop h4{margin:0;font:600 16px/1.3 var(--f-display);color:var(--warnInk);display:flex;gap:8px;align-items:center}
+.stop h4 svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.stop p{margin:4px 0 0;font-size:16px;line-height:1.4}.stop p.small{font-size:14px;color:var(--mut);margin-top:12px}
+.stop summary{display:inline-flex;align-items:center;min-height:36px;margin-bottom:-8px;font:600 14px/1 var(--f-body);color:var(--warnInk);text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none}.stop summary::-webkit-details-marker{display:none}
+.stop details[open] summary{margin-bottom:0}
+.stop h5{margin:12px 0 4px;font:600 14px/1.3 var(--f-body)}
 .stop ul{margin:0;padding-left:20px;font-size:14px;line-height:1.45}
-.stop ul li{margin:2px 0}
-.sos{width:100%;align-self:stretch;background:var(--bad);color:#fff;border-radius:16px;padding:16px}
+.sos{flex:none;width:100%;align-self:stretch;background:var(--bad);color:#fff;border-radius:16px;padding:16px}
 .sos h4{margin:0 0 8px;font:700 16px/1.2 var(--f-display);display:flex;gap:8px;align-items:center}
 .sos h4 svg,.sos .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .sos p+.row{margin-top:12px}.sos .btn{white-space:nowrap}
 .sos.calma{background:var(--priSoft);color:var(--ink)}
-.sos ol{margin:0 0 12px;padding-left:22px;font-size:16px;line-height:1.45;font-weight:600}
+.sos ol{margin:0 0 12px;padding-left:20px;font-size:16px;line-height:1.5}
+.sos p a{color:inherit;font-weight:700}
 .sos .row{display:flex;gap:8px;flex-wrap:wrap}
 .sos .row .btn{flex:1;display:inline-flex;gap:6px;align-items:center;justify-content:center;text-decoration:none}
 .sos .row .btn:not(.p){background:#fff;color:var(--bad);border-color:#fff}
@@ -1025,24 +1023,24 @@ const HARD = [
    why:'Las instalaciones y artefactos de gas solo los puede intervenir un gasista matriculado (ENARGAS). Un error puede provocar una fuga o una intoxicación por monóxido de carbono.',
    now:'Si hay olor a gas: no prendas luces ni fuego, abrí las ventanas, cerrá la llave de paso y salí del lugar.',
    rule:'Según el ENARGAS (norma NAG-200), las instalaciones y los artefactos de gas solo los puede intervenir un gasista matriculado.',
-   signs:['La llama es amarilla o anaranjada (tiene que ser azul)', 'Hay manchas negras u hollín en el artefacto o en la pared', 'Cuesta prenderlo, se apaga solo o hace un ruido fuerte al encender', 'Hay olor a gas, o alguien siente dolor de cabeza, mareos o náuseas cerca del artefacto'],
-   safe:['Fijate si la llave del artefacto está abierta', 'Si el encendido es a pilas, probá con pilas nuevas', 'Revisá que las rejillas de ventilación no estén tapadas', 'Nunca saques la tapa ni desarmes nada: desde que hay que abrir algo, ya no'],
+   signs:['Hay olor a gas, mareos o dolor de cabeza', 'La llama es amarilla', 'Hay manchas negras'],
+   safe:['Que la llave esté abierta', 'Que las pilas del encendido anden', 'Que las rejillas no estén tapadas'],
    meanwhile:['Cerrá la llave de ese artefacto y no lo uses', 'Mantené el ambiente ventilado', 'Anotá qué pasa y desde cuándo: le sirve al gasista']},
   {re:/tablero|t[eé]rmica salta|salta la t[eé]rmica|disyuntor|cortocircuito|cables? pelados?|cableado|instalaci[oó]n el[eé]ctrica|chispa|chispazo|olor a quemado|me dio (la )?corriente|me patea|electrocut/,
    k:'Electricidad compleja', rubro:'Electricidad',
    why:'Los trabajos en el tablero, el cableado o cualquier cosa que chispea o huele a quemado necesitan un electricista matriculado. El riesgo de descarga o incendio es real.',
    now:'Si hay chispas u olor a quemado: bajá la térmica general y no toques nada.',
    rule:'En la Ciudad, las instalaciones eléctricas las revisa y certifica un electricista registrado (ENRE · COPIME).',
-   signs:['Olor a quemado, chispas o humo', 'Un enchufe, una tecla o un cable está caliente, manchado o derretido', 'La térmica o el disyuntor saltan seguido', 'Sentís cosquilleo o una patada al tocar un artefacto'],
-   safe:['Si saltó la térmica y no hay olor a quemado, podés levantarla una sola vez', 'Si vuelve a saltar, dejala baja y no insistas', 'Desenchufá lo que estaba prendido cuando saltó'],
+   signs:['Hay olor a quemado, chispas o humo', 'Un enchufe está caliente o derretido', 'Sentís una patada al tocar algo'],
+   safe:['Desenchufá lo que estaba prendido', 'Sin olor a quemado, levantá la térmica una sola vez', 'Si vuelve a saltar, dejala baja'],
    meanwhile:['Dejá baja la térmica de ese circuito', 'No uses ese enchufe ni ese artefacto', 'Anotá qué estaba prendido cuando saltó: le sirve al electricista']},
   {re:/grieta|rajadura en la pared|fisura|columna|viga|losa|se hunde|se cae (el|la)|desprendimiento|estructur|cielorraso se/,
    k:'Problema estructural', rubro:'Albañilería',
    why:'Las grietas, columnas, vigas o losas necesitan una evaluación presencial. Un arreglo superficial puede esconder un problema más grande.',
    now:'Si la grieta crece o se desprende material: alejate de la zona y avisá a la administración del edificio.',
    rule:'Las fallas estructurales necesitan una evaluación profesional en el lugar.',
-   signs:['La grieta crece o se ensancha', 'Se desprende revoque o material', 'Puertas o ventanas que de golpe empiezan a trabarse', 'Aparece humedad junto a la grieta'],
-   safe:['Sacale fotos con una regla o una moneda al lado', 'Marcá con lápiz los extremos y la fecha, para ver si crece'],
+   signs:['La grieta crece', 'Se desprende material', 'Se traban puertas o ventanas'],
+   safe:['Sacale una foto con una moneda al lado', 'Marcá los extremos con lápiz para ver si crece'],
    meanwhile:['Alejate de la zona si se desprende material', 'No cuelgues peso en esa pared', 'Avisá a la administración o al dueño']}
 ];
 
@@ -1864,13 +1862,13 @@ function useCredit(nuevo) {
   if (srv && !UPLUS() && typeof srv.cr === 'number') { u.cr = srv.cr + 1; }  // ya la descontó el servidor: solo se muestra
   if (UPLUS()) { refreshHeader(); say(`${ico('chat')}<span>${nuevo ? 'Problema nuevo' : 'Consulta nueva'} · HandyGo+ · consultas ilimitadas</span>`, 'sys credit', false); return true; }
   if (u.cr <= 0) {
-    say(nuevo ? '<b>Eso es un problema nuevo</b> y te quedaste sin consultas. Mirá un anuncio para sumar 1 o pasate a HandyGo+ para tener consultas ilimitadas.' : '<b>Te quedaste sin consultas.</b> Mirá un anuncio para sumar 1 o pasate a HandyGo+ para tener consultas ilimitadas.');
+    say(nuevo ? 'Eso es otro problema y <b>te quedaste sin consultas</b>. ¿Sumamos una?' : '<b>Te quedaste sin consultas.</b> ¿Sumamos una?');
     chips([['Ver anuncio · +1', () => ACT.watchAd(), 'p'], ['Conocer HandyGo+', () => ACT.credits()]]);
     return false;
   }
   u.cr--; if (CLOUD) { SNAP.me = JSON.stringify(u); if (!srv) SB.rpc('chat_cobrar', {p_conv:cid()}).then(async r => { if (r.error) return SB.rpc('use_credit'); return {data:r.data && r.data.cr}; }).then(r => { if (!r.error && typeof r.data === 'number') { u.cr = r.data; SNAP.me = JSON.stringify(u); refreshHeader(); } }); } else save();
   refreshHeader();
-  say(`${ico('chat')}<span>${nuevo ? 'Problema nuevo' : 'Consulta nueva'} · usaste 1 consulta · te ${u.cr === 1 ? 'queda' : 'quedan'} <b>${u.cr}</b></span>`, 'sys credit', false);
+  say(`<span>Usaste 1 consulta · te ${u.cr === 1 ? 'queda' : 'quedan'} <b>${u.cr}</b></span>`, 'sys credit', false);
   return true;
 }
 function code() { return 'HG-' + Math.random().toString(36).slice(2, 6).toUpperCase(); }
@@ -1955,7 +1953,7 @@ function themeChips() {
   say('Elegí el tema que más se parece:');
   listaChat(CATS.map(c => [c.n, () => {
     say(c.n, 'u');
-    say('¿Cuál se parece a lo que te pasa? Si no está, contámelo con tus palabras.');
+    say('¿Cuál se parece? Si no está, contámelo.');
     listaChat([...c.items.map(k => [TUT[k].n, () => go(TUT[k].n)]), ...(c.extra || []).map(t => [t, () => go(t)])]);
   }]));
 }
@@ -2227,7 +2225,7 @@ async function ai(txt, imgs, t, audio, bub) {
     AI_OK = false; setMode(); CH.h.pop();
     clearTimeout(AI_RETRY); AI_RETRY = setTimeout(() => { AI_OK = null; setMode(); }, 60000);
     if (audio) { say('Ahora no me puedo conectar para escuchar audios. Escribime con palabras qué pasa y te ayudo igual.'); return; }
-    const off = () => { say('Ahora no me puedo conectar con la IA, así que te ayudo con mis guías revisadas.', 'sys', false); rules(t, img); };
+    const off = () => { say('Sin conexión: te ayudo con mis guías.', 'sys', false); rules(t, img); };
     if (!CH.started) return askCredit(false, () => { if (startConsulta()) off(); }, () => CH.resp.pop());
     off();
   }
@@ -2279,7 +2277,7 @@ function handleAI(r, t) {
   }
   if (r.estado === 'derivar' && r.riesgo) {
     const h = HARD.find(x => x.rubro === r.rubro);
-    return hardStop({k:r.caso || (h ? h.k : 'Trabajo riesgoso'), rubro:RUBROS.includes(r.rubro) ? r.rubro : 'Albañilería', why:r.mensaje || (h ? h.why : ''),
+    return hardStop({k:r.caso || (h ? h.k : 'Trabajo riesgoso'), rubro:RUBROS.includes(r.rubro) ? r.rubro : 'Albañilería', lead:r.mensaje || '', why:h ? h.why : 'Hacerlo por tu cuenta puede lastimarte o empeorar el problema.', signs:h && h.signs, safe:h && h.safe, meanwhile:(r.mientras_tanto || []).length ? r.mientras_tanto : h && h.meanwhile,
       now:h ? h.now : 'Si hay riesgo inmediato, alejate de la zona y cortá la llave general.', rule:h ? h.rule : 'Intervención profesional'});
   }
   if (r.estado === 'preguntar') { say(msg); if ((r.opciones || []).length) chips(r.opciones.slice(0, 3).map(o => [String(o), () => go(String(o), true)])); return; }
@@ -2319,50 +2317,50 @@ function rules(t, img) {
 /* ---------- freno de seguridad ---------- */
 const liList = a => (a || []).map(x => `<li>${esc(x)}</li>`).join('');
 // Emergencias: van antes que todo, sin gastar consultas y sin depender de la IA
-const TELS = {911:'Emergencias 911', 107:'SAME 107', 100:'Bomberos 100', 135:'Línea 135', '08009990091':'0800-999-0091', 144:'Línea 144'};
+const TELS = {911:'911', 107:'SAME 107', 100:'Bomberos', '08009990091':'0800-999-0091', 144:'144'};
 const EMERG = [
-  {k:'vida', re:/me quiero (matar|morir)|quitarme la vida|suicid|no quiero vivir|no quiero seguir viviendo/, sigue:true, t:'Si lo estás pasando mal, hay alguien para escucharte', p:['Si lo que escribiste va en serio, hablá ahora con alguien. Es gratis y confidencial.', 'El 135 atiende en CABA y Gran Buenos Aires casi todo el día. El 0800-999-0091 atiende las 24 horas.'], tels:['08009990091', 135, 911]},
-  {k:'violencia', re:/\bme (pega|pegó|golpea|golpeó|amenaza|amenazó)( |$|,|\.)|violencia de g[eé]nero|tengo miedo (de|a) (mi|él|el)/, no:/se me (peg|golpe)|patada|descarga|corriente|puerta|ventana|martillo/, sigue:true, t:'Si estás en peligro, pedí ayuda ahora', p:['El 911 manda a la policía. El 144 atiende las 24 horas por violencia de género.'], tels:[911, 144]},
-  {k:'persona', re:/electrocutad|qued[oó] pegad[oa] (a la corriente|en la corriente|al (cable|enchufe|toma|tablero|artefacto))|no (respira|reacciona)|se desmay[oó]|est[aá] inconsciente|sangr(a|ando) mucho/, t:'Primero, la persona', li:['Llamá al SAME (107).', 'Si fue con electricidad, no la toques: cortá la llave general y recién después acercate.', 'Si no respira, seguí las indicaciones del 107 por teléfono.'], tels:[107, 911]},
-  {k:'monoxido', re:/mon[oó]xido|(dolor de cabeza|maread|mareo|n[aá]usea|v[oó]mit).{0,70}(estufa|calef|termotanque|brasero|gas|hornalla)|(estufa|calef|termotanque|brasero|gas|hornalla).{0,70}(dolor de cabeza|maread|mareo|n[aá]usea|v[oó]mit)/, t:'Puede ser monóxido de carbono', li:['Salgan todos al aire libre ya.', 'Si podés sin demorarte, abrí puertas y ventanas al salir.', 'Llamá al SAME (107) aunque se sientan mejor.', 'No vuelvan a entrar ni a prender el artefacto hasta que lo revise un gasista matriculado.'], tels:[107, 100]},
-  {k:'fuego', re:/incendi(o|ando)|hay fuego|prendi[oó] fuego|se (est[aá] )?(prendiendo|quemando) (fuego )?(la |el |mi )?(casa|cocina|pieza|departamento|cortina|enchufe|tablero|horno)|(sale|hay|mucho) humo/, no:/detector|alarma|matafuego|anti ?incendio|contra incendio/, t:'Si hay fuego o humo, salí', li:['Salí de la casa y avisá a los demás. No uses el ascensor.', 'Llamá a los bomberos (100) o al 911 desde afuera.', 'Si es aceite o algo eléctrico, nunca le tires agua.', 'No vuelvas a entrar a buscar cosas.'], tels:[100, 911]}
+  {k:'vida', re:/me quiero (matar|morir)|quitarme la vida|suicid|no quiero vivir|no quiero seguir viviendo/, sigue:true, t:'Si lo estás pasando mal, hay alguien para escucharte', p:['Si va en serio, llamá ahora. Es gratis y atienden las 24 horas.'], tels:['08009990091']},
+  {k:'violencia', re:/\bme (pega|pegó|golpea|golpeó|amenaza|amenazó)( |$|,|\.)|violencia de g[eé]nero|tengo miedo (de|a) (mi|él|el)/, no:/se me (peg|golpe)|patada|descarga|corriente|puerta|ventana|martillo/, sigue:true, t:'Si estás en peligro, pedí ayuda', p:['El 144 atiende las 24 horas por violencia de género.'], tels:[911, 144]},
+  {k:'persona', re:/electrocutad|qued[oó] pegad[oa] (a la corriente|en la corriente|al (cable|enchufe|toma|tablero|artefacto))|no (respira|reacciona)|se desmay[oó]|est[aá] inconsciente|sangr(a|ando) mucho/, t:'Primero, la persona', li:['Llamá al 107.', 'Si fue con electricidad, no la toques: cortá la llave general.', 'Seguí lo que te digan por teléfono.'], tels:[107, 911]},
+  {k:'monoxido', re:/mon[oó]xido|(dolor de cabeza|maread|mareo|n[aá]usea|v[oó]mit).{0,70}(estufa|calef|termotanque|brasero|gas|hornalla)|(estufa|calef|termotanque|brasero|gas|hornalla).{0,70}(dolor de cabeza|maread|mareo|n[aá]usea|v[oó]mit)/, t:'Puede ser monóxido: salgan ya', li:['Salgan todos al aire libre.', 'Llamá al 107, aunque se sientan mejor.', 'No vuelvan a entrar.'], tels:[107, 100]},
+  {k:'fuego', re:/incendi(o|ando)|hay fuego|prendi[oó] fuego|se (est[aá] )?(prendiendo|quemando) (fuego )?(la |el |mi )?(casa|cocina|pieza|departamento|cortina|enchufe|tablero|horno)|(sale|hay|mucho) humo/, no:/detector|alarma|matafuego|anti ?incendio|contra incendio/, t:'Si hay fuego o humo, salí', li:['Salgan todos. No usen el ascensor.', 'Llamá desde afuera.', 'No le tires agua si es aceite o algo eléctrico.'], tels:[100, 911]}
 ];
 function emergencia(e) {
   logTrans('k', 'Emergencia: ' + e.t);
   block(`<div class="sos${e.sigue ? ' calma' : ''}" role="alert"><h4>${e.sigue ? '' : ico('alert')} ${esc(e.t)}</h4>${e.li ? `<ol>${liList(e.li)}</ol>` : (e.p || []).map(x => `<p>${esc(x)}</p>`).join('')}
-    <div class="row">${e.tels.map((n, i) => `<a class="btn ${i ? '' : 'p'}" href="tel:${n}">${ico('phone')} ${TELS[n]}</a>`).join('')}</div>${e.sigue ? '' : '<p class="small">Cuando estén a salvo, contame y te ayudo a pedir un profesional. Esto no gasta consultas.</p>'}</div>`);
+    <div class="row">${e.tels.map((n, i) => `<a class="btn ${i ? '' : 'p'}" href="tel:${n}">${ico('phone')} ${TELS[n]}</a>`).join('')}</div></div>`);
 }
+const FRENO = {
+  Gas:{t:'Esto es para un gasista', d:'Cerrá la llave de ese artefacto y no lo uses hasta que lo revisen.'},
+  Electricidad:{t:'Esto es para un electricista', d:'No lo toques. Si hay chispas u olor a quemado, bajá la llave general.'},
+  Albañilería:{t:'Esto lo tiene que ver un profesional', d:'No lo tapes ni le cuelgues peso. Si se desprende algo, alejate.'},
+  Plomería:{t:'Esto es para un plomero', d:'Cerrá la llave de paso y no lo uses hasta que lo revisen.'},
+  Carpintería:{t:'Esto lo tiene que ver un profesional', d:'Dejalo como está y no lo uses hasta que lo revisen.'}};
 function hardStop(h) {
   logTrans('k', 'Freno de seguridad: ' + h.k);
   CH.topic = 'hard:' + h.rubro; CH.hardH = h; CH.insist = 0;
   CH.hard = true; CH.caso = CH.caso || h.k; CH.diag = CH.diag || h.k; CH.rubro = h.rubro; CH.intentos = 'Ninguno · derivado por seguridad, sin pasos';
   const t = (CH.resp || []).join(' ').toLowerCase(), smell = h.rubro === 'Gas' && GAS_SMELL.test(t);
-  if (smell) block(`<div class="sos" role="alert"><h4>${ico('alert')} Si huele a gas, hacé esto ya</h4>
-    <ol><li>Cerrá la llave de paso del gas.</li><li>Abrí puertas y ventanas.</li><li>No prendas ni apagues luces ni aparatos, y no enciendas fuego.</li><li>Salí del lugar y llamá desde afuera.</li></ol>
-    <div class="row"><a class="btn p" href="tel:911">${ico('phone')} Emergencias 911</a><a class="btn" href="tel:100">${ico('phone')} Bomberos 100</a></div>
-    <p class="small">También podés llamar a la línea de emergencias de tu distribuidora de gas: está en tu factura. Si alguien tiene dolor de cabeza, mareos o náuseas, salgan al aire libre y llamen al SAME (107).</p></div>`);
-  block(`<div class="stop" role="alert"><div class="stripe"></div><div class="in">
-    <h4>${ico('alert')} Frená acá</h4>
-    <p><b>${esc(h.k)}.</b> No te voy a dar pasos para hacerlo por tu cuenta.</p>
-    <p>${esc(h.why)}</p>
-    ${smell ? '' : `<div class="now">${esc(h.now || 'Ante cualquier riesgo, alejate de la zona y cortá la llave general.')}</div>`}
-    ${h.signs ? `<h5>Señales de que es urgente</h5><ul>${liList(h.signs)}</ul>` : ''}
-    ${h.safe ? `<h5>Lo que sí podés mirar sin riesgo</h5><ul>${liList(h.safe)}</ul>` : ''}
-    ${(h.meanwhile || []).length ? `<h5>Mientras tanto</h5><ul>${liList(h.meanwhile)}</ul>` : ''}
-    <div class="rule">${esc(h.rule || '')} Lo que te digo es una orientación: ante la duda, siempre conviene que lo vea un profesional.</div></div></div>`);
+  const F = FRENO[h.rubro] || FRENO['Albañilería'];
+  const lis = (t, a) => (a || []).length ? `<h5>${t}</h5><ul>${liList(a.slice(0, 3))}</ul>` : '', det = lis('Podés mirar', h.safe) + lis('Es urgente si', h.signs);
+  const mas = det ? `<details><summary>Ver más</summary>${det}</details>` : '';
+  if (smell) block(`<div class="sos" role="alert"><h4>${ico('alert')} Olor a gas: salí ya</h4>
+    <ol><li>No toques luces ni prendas fuego.</li><li>Abrí ventanas y cerrá la llave de gas.</li><li>Salí y llamá desde afuera.</li></ol>
+    <div class="row"><a class="btn p" href="tel:911">${ico('phone')} 911</a><a class="btn" href="tel:100">${ico('phone')} Bomberos</a></div>
+    <p>Si hay mareos o dolor de cabeza, llamá al SAME: <a href="tel:107">107</a>.</p></div>`);
+  else block(`<div class="stop" role="alert"><h4>${ico('alert')} ${F.t}</h4><p>${esc(h.lead || F.d)}</p>${mas}</div>`);
   CH.meanwhile = h.meanwhile || [];
   const lbl = `Pedir un ${h.rubro === 'Gas' ? 'gasista matriculado' : h.rubro === 'Electricidad' ? 'electricista matriculado' : 'profesional'}`;
-  chips([[lbl, () => { say(lbl, 'u'); derivar(); }, 'p'], ['Igual quiero hacerlo yo', () => insist(h, true)]]);
+  chips([[lbl, () => { say(lbl, 'u'); derivar(); }, 'p'], ...(smell ? [] : [['Quiero hacerlo yo', () => insist(h, true)]])]);
 }
 function insist(h, fromChip) {
   h = h || CH.hardH || {};
-  if (fromChip) say('Igual quiero hacerlo yo', 'u');
+  if (fromChip) say('Quiero hacerlo yo', 'u');
   CH.insist = (CH.insist || 0) + 1;
   logTrans('k', 'Insistió en hacerlo por su cuenta · Handy mantuvo el freno');
-  say(CH.insist === 1
-    ? 'Te entiendo, pero en este caso no te voy a dar instrucciones: el riesgo para vos y para tu casa es alto. Lo que sí puedo hacer es armarte el resumen para que el profesional llegue sabiendo qué pasa y te cobre solo lo necesario.'
-    : `Sé que no es lo que querés escuchar, y no es por desconfiar de vos: ${h.rubro === 'Gas' ? 'con el gas, un error puede afectarte a vos y a tus vecinos' : h.rubro === 'Electricidad' ? 'con la electricidad, un error puede terminar en una descarga o un incendio' : 'un arreglo superficial puede esconder un problema más grande'}. Fijate en lo que sí podés mirar sin riesgo, y si querés te armo el pedido.`);
-  chips([['Armar el resumen y pedir presupuesto', () => { say('Armar el resumen y pedir presupuesto', 'u'); derivar(); }, 'p']]);
+  say(CH.insist === 1 ? 'Te entiendo, pero acá el riesgo es alto y no te voy a dar los pasos. Si querés, te armo el pedido.'
+    : h.rubro === 'Gas' ? 'Con el gas, un error te puede afectar a vos y a tus vecinos. Mejor pidamos un gasista.' : h.rubro === 'Electricidad' ? 'Un error puede terminar en una descarga o un incendio. Mejor pidamos un electricista.' : 'Puede esconder un problema más grande. Mejor que lo vea alguien.');
+  chips([['Pedir presupuesto', () => { say('Pedir presupuesto', 'u'); derivar(); }, 'p']]);
 }
 
 /* ---------- tutorial ---------- */
@@ -2567,7 +2565,7 @@ function resolved() {
   if (CH.guia) u.guias = (u.guias || []).filter(x => x.id !== CH.guia);
   (u.hist = u.hist || []).push({t:'vos', caso:CH.caso || 'Arreglo en casa', rubro:CH.rubro || '', ts:Date.now(), ahorro:BASE[CH.rubro] || 18000}); save();
   const tot = (u.hist || []).filter(h => h.t === 'vos').reduce((a, h) => a + (h.ahorro || 0), 0), cnt = (u.hist || []).filter(h => h.t === 'vos').length;
-  say(`¡Bien ahí! Lo resolviste vos y te ahorraste una visita de ${CH.rubro ? CH.rubro.toLowerCase() : 'un profesional'} (≈ ${money(BASE[CH.rubro] || 18000)}).${cnt > 1 ? ` Ya van <b>${cnt} arreglos</b> por tu cuenta y ≈ <b class="num">${money(tot)}</b> ahorrados.` : ''} Lo guardé en <b>Arreglos</b>, en Resueltos.`);
+  say(`¡Bien ahí! Te ahorraste ≈ <b class="num">${money(BASE[CH.rubro] || 18000)}</b>.${cnt > 1 ? ` Ya van ${cnt} arreglos y ≈ ${money(tot)}.` : ''}`);
   chips([['Ver mis arreglos', () => { V.arr = 'res'; goTo('arreglos'); }], ['Nueva consulta', () => ACT.newCase()]]);
 }
 
@@ -2656,7 +2654,7 @@ function ticketHTML(s, extra = '') {
 function derivar() {
   if (!CH.rubro) CH.rubro = 'Plomería';
   if (!CH.hard && (CH.meanwhile || []).length) block(`<div class="card meanwhile"><b>${ico('clock')} Mientras tanto</b><ul>${liList(CH.meanwhile)}</ul></div>`);
-  say('Unas preguntas rápidas para el profesional. Si no sabés algo, salteala.');
+  say('Unas preguntas rápidas. Lo que no sepas, salteálo.');
   block(`<div style="width:100%">${fichaForm()}</div>`);
 }
 function pedir() {
@@ -2666,7 +2664,7 @@ function pedir() {
   if (CLOUD && j.img) { const raw = j.img; j.img = null; upPhoto(raw).then(url => { j.img = url; save(); }); }
   ['zona', 'caso', 'desc', 'intentos', 'diag'].forEach(k => { if (j[k]) j[k] = tapar(j[k]); });
   DB.jobs.unshift(j); save(); logTrans('k', 'Pedido enviado a profesionales · ' + j.code);
-  say(`Listo. Enviamos tu caso <b class="num">${esc(j.code)}</b> a profesionales de ${esc(j.rubro.toLowerCase())} en tu zona. Los presupuestos van a aparecer en <b>Arreglos</b>.`);
+  say('¡Listo! Ya lo ven los profesionales de tu zona. Los presupuestos te llegan a <b>Arreglos</b>.');
   chips([['Ver mi arreglo', () => { V.tab = 'ped'; V.arr = 'curso'; V.job = j.id; render(); }, 'p'], ['Nueva consulta', () => ACT.newCase()]]);
   const ps = PROVS.filter(p => p.r === j.rubro);
   const msgs = ['Hola, vi tu caso. Con el resumen ya sé qué llevar. Elegí el turno que te quede mejor.', 'Buenas, puedo ir esta semana. El precio incluye la mano de obra.'];
