@@ -895,6 +895,19 @@ button.cifra{display:block;width:100%;border:0;background:none;padding:0;text-al
 .seg button,.seg.segw button{min-height:40px}
 button.textlink{min-height:36px}
 label.chk{align-items:center;margin-top:12px;min-height:44px}label.chk input{width:22px;height:22px;flex:none}
+.cats button{padding:0;overflow:hidden;gap:0}.cats button .cimg.foto{width:100%;height:auto;aspect-ratio:16/9;border-radius:0}.cats button>b{padding:12px;font:600 14px/1.25 var(--f-display)}
+.cats button.full .cimg.foto{width:50%}
+.pz .ph{padding:0}.pz>span:last-child{padding-bottom:0;margin-bottom:8px}
+.cimg.foto{isolation:isolate;background:var(--sunk);border:0}
+.cimg.foto.md{width:64px;height:64px}
+.cimg.foto img{inset:0;width:100%;height:100%;object-fit:cover;background:none}
+.cimg.foto.obj,.ph.foto.obj,.termimg.foto.obj{background:#DDEBDF!important;isolation:isolate}
+.cimg.foto.obj img{inset:7%;width:86%;height:86%;object-fit:contain;mix-blend-mode:multiply}
+.pz .ph.foto img,.galitem .ph.foto img{object-fit:cover!important;padding:0!important}
+.pz .ph.foto.obj img,.galitem .ph.foto.obj img{object-fit:contain!important;padding:6%!important;mix-blend-mode:multiply}
+.termimg.foto:not(.obj){aspect-ratio:auto;background:none!important}
+.termimg.foto:not(.obj) img{position:static;width:100%;height:auto;max-height:340px;object-fit:cover}
+.termimg.foto.obj img{mix-blend-mode:multiply}
 @media (prefers-reduced-transparency:reduce){.vidrio{background:#2B4638;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 </head>
@@ -1199,14 +1212,27 @@ const KIT = [
   {k:'k_buscapolo', foto:'buscapolo', ic:'probe', n:'Buscapolo', para:'Un destornillador con una lucecita: si se prende al tocar un enchufe o un cable, hay corriente. Sirve para chequear antes de tocar.', pedir:'“Un buscapolo”'},
   {k:'k_metro', foto:'kit_metro', ic:'level', n:'Cinta métrica', para:'Para medir antes de comprar un repuesto o de hacer un agujero.', pedir:'“Una cinta métrica de 5 metros”'},
   {k:'k_linterna', foto:'linterna', ic:'bulb', n:'Linterna', para:'Para ver bien debajo de la bacha, adentro de un mueble o si se corta la luz.', pedir:'“Una linterna LED chica”'},
-  {k:'k_balde', foto:'kit_balde', ic:'bucket', n:'Balde y trapos', para:'Para juntar el agua que cae en cualquier arreglo de plomería y no mojar todo.', pedir:'Cualquier balde que tengas en casa'}];
+  {k:'k_balde', foto:'balde', ic:'bucket', n:'Balde y trapos', para:'Para juntar el agua que cae en cualquier arreglo de plomería y no mojar todo.', pedir:'Cualquier balde que tengas en casa'}];
 // Herramientas básicas: foto real de la herramienta
-const kitImg = (x, cls) => x.foto ? `<span class="cimg kitph ${cls}"><img src="/p/${x.foto}.webp" alt="" decoding="async"></span>` : catImg(x.k, x.ic, cls);
+const kitImg = (x, cls) => x.foto ? foto(x.foto, cls) : catImg(x.k, x.ic, cls);
 // Imágenes fijas del catálogo de la app (se generan una sola vez y siempre son las mismas)
 const CATI = {r_plomeria:'drop', r_gas:'valve', r_electricidad:'power', r_carpinteria:'hammer', r_albanileria:'level', r_mant:'tool',
   c_temporada:'cal', c_herramientas:'tool', c_ferreterias:'pin', n_agenda:'cal', n_datos:'user', n_galeria:'cam', n_oficio:'tool', n_plus:'star', n_precios:'box', n_present:'chat', n_resenas:'star',
   s_aa:'snow', s_burl:'blind', s_desag:'drop', s_gas:'valve', s_hojas:'leaf', s_hong:'spray', s_mosq:'blind', s_rej:'brush', s_sil:'shower', s_tanque:'bucket', s_term:'power', s_vent:'sun'};
-const catImg = (k, fb = 'tool', cls = '') => `<span class="cimg ${cls}">${ico(CATI[k] || fb)}</span>`;
+// Fotos: los íconos de línea quedan para menús y botones; rubros, tareas, herramientas y piezas se muestran con foto real.
+// FOTO_OBJ = objeto sobre fondo blanco (se tiñe del verde de la marca). FOTO_POS = hacia dónde correr el recorte (+ horizontal, - vertical).
+const FOTO_OBJ = new Set('abrazadera adaptador alicate banderola bicarbonato bisagra_tapa bomba_lav bomba_presurizadora buje_reduccion bulon buscapolo cadena_roller caladora cerradura_digital cerradura_embutir cierrapuertas cincel cinta_aisladora cinta_autosoldable cinta_metrica cisterna_embutida contravidrio cuerito destornillador destornillador_plano detector_cables extractor_bano filtro_carbon flotante_tanque fotocelula grafito guantes kit_destornillador kit_llave kit_martillo kit_metro linterna llave_escuadra llave_francesa manguera_ducha manivela martillo matafuego monocomando pelacables pinza pistola_calor prolongador rejilla removedor_sarro rodillo_pintura sierra_metal silicona_sanitaria sonda sopapa taladro tapon tapon_rosca tarugo tarugo_durlock tenaza termica tornillo tornillo_autoperforante trincheta union_doble valvula_seguridad'.split(' '));
+const FOTO_POS = {adhesivo_epoxi:0,agarradera:11,allen:61,amoladora:-97,antiparras:93,aspiradora:-100,balde:13,bandeja_horno:-1,banera:0,biblioteca:2,bidet:66,bolsa_residuos:28,botiquin_primeros:-72,buzon:-1,cable_taller:-79,cadena_seguridad:-1,cafetera:-100,cajon_jabon:-100,cajon_persiana:77,caldera:-100,calefon:-100,cama:82,canaleta:100,canilla_cocina:-1,canilla_jardin:100,canilla_servicio:0,cerradura:3,chapa:100,cinta_papel:100,cinta_teflon_gas:-100,cisterna:-91,cocina_gas:-99,codo:100,conducto_evacuacion:-4,cortina_bano:-10,cremona:0,cuchara_albanil:-100,cuter:-100,desagote_aire:-100,detector_humo:0,ducha_telefono:81,durlock:7,escalera:-100,ficha:100,fijador:100,filtro_campana:93,filtro_pelusa:9,flexible_gas:0,flor_ducha:-100,flotante:-12,frente_enchufe:57,hoja_puerta:-100,horno_electrico:85,inodoro:21,kit_balde:91,ladrillo:0,lampazo:100,lija:100,llana:100,llave_paso_valvula:100,malla_fibra:100,mampara:100,manguera_jardin:0,masilla_vidrio:0,mecha_metal:-1,membrana_pintura:0,mezcladora_ducha:91,mirilla:-100,mochila_colgar:-1,nivel:100,pico_canilla:-87,pico_loro:-5,pileta_natacion:-1,piston_silla:36,plancha:21,plato_ducha:0,porcelanato:82,purgador:-100,radiador:-85,reflector:100,reja:-100,rueda_ventana:0,sarro:14,secador_pelo:-100,sellador_poliuretanico:0,sellador_roscas:0,serpentina_aire:0,serrucho:32,sifon:-71,sifon_cocina:-1,silla:-100,sillon:-81,sombrerete:-100,tablillas:100,tapa_tanque:-93,teflon:99,tela_mosquitero:-4,timbre:-16,toldo:-1,tuerca:100,umbral:-11,unidad_exterior:2,ventana_batiente:100,ventilador_techo:100,vidrio:-94,vinagre:0};
+const FOTO_DE = {r_plomeria:'aireador', r_gas:'quemador', r_electricidad:'lampara_e14', r_carpinteria:'formon', r_albanileria:'cuchara_albanil', r_mant:'atornillador',
+  s_aa:'unidad_interior', s_burl:'burlete_ventana', s_desag:'rejilla_balcon', s_gas:'calefon', s_hojas:'canaleta', s_hong:'pintura_antihongo', s_mosq:'mosquitero', s_rej:'rejilla', s_sil:'junta_bano', s_tanque:'tanque_agua', s_term:'disyuntor', s_vent:'ventana_corrediza'};
+const fotoPos = id => { const v = FOTO_POS[id]; return v === undefined ? '' : v < 0 ? `50% ${-v}%` : `${v}% 50%`; };
+const foto = (id, cls = '') => `<span class="cimg foto ${FOTO_OBJ.has(id) ? 'obj ' : ''}${cls}"><img src="/p/${id}.webp" alt="" loading="lazy" decoding="async"${fotoPos(id) ? ` style="object-position:${fotoPos(id)}"` : ''}></span>`;
+// La foto de un arreglo sale del problema ("pérdida en el sifón" → sifón) y, si no se reconoce, del rubro
+const FOTO_CASO = [[/sif[oó]n/, 'sifon_botella'], [/ducha/, 'flor_ducha'], [/inodoro|mochila/, 'inodoro'], [/rejilla|desag[uü]e/, 'rejilla'], [/pileta|bacha/, 'pileta_cocina'], [/flexible/, 'flexible'], [/lavarropas/, 'lavarropas'], [/termotanque/, 'termotanque'], [/calef[oó]n/, 'calefon'], [/estufa/, 'estufa_tiro'],
+  [/llave de paso/, 'llave_paso'], [/canilla|grifer/, 'aireador'], [/enchufe|toma/, 'toma_doble'], [/t[eé]rmica|disyuntor|tablero/, 'disyuntor'], [/l[aá]mpara|luz|foco/, 'lampara_e14'], [/cerradura|llave/, 'cilindro'], [/persiana/, 'persiana'], [/caj[oó]n/, 'guias_telescopicas'], [/puerta|bisagra/, 'bisagra_mueble'], [/ventana|burlete/, 'burlete_ventana'], [/silla/, 'silla'],
+  [/grieta|agujero|pared|revoque/, 'masilla'], [/hongo|humedad|pintura/, 'pintura_antihongo'], [/silicona/, 'cartucho_silicona'], [/tanque/, 'tanque_agua']];
+const fotoCaso = (x, cls) => { const t = String((x && (x.caso || x.n)) || '').toLowerCase(), m = FOTO_CASO.find(([re]) => re.test(t)); return m ? foto(m[1], cls) : catImg(RUBRO_IMG[x && x.rubro] || 'r_mant', 'tool', cls); };
+const catImg = (k, fb = 'tool', cls = '') => FOTO_DE[k] ? foto(FOTO_DE[k], cls) : `<span class="cimg ${cls}">${ico(CATI[k] || fb)}</span>`;
 const RUBRO_IMG = {Plomería:'r_plomeria', Gas:'r_gas', Electricidad:'r_electricidad', Carpintería:'r_carpinteria', Albañilería:'r_albanileria'};
 
 const FER = [
@@ -1914,7 +1940,7 @@ const CATS = [
 ];
 function catGrid() {
   const d = document.createElement('div'); d.className = 'chips bot'; d.style.width = '100%';
-  d.innerHTML = `<div class="cats">${CATS.map((c, i) => `<button type="button" data-cat="${c.id}" class="${i === CATS.length - 1 ? 'full' : ''}"><span class="ci ${c.w ? 'w' : ''}">${ico(c.ic)}</span>${c.n}</button>`).join('')}</div>`;
+  d.innerHTML = `<div class="cats">${CATS.map((c, i) => `<button type="button" data-cat="${c.id}" class="${i === CATS.length - 1 ? 'full' : ''}">${foto({agua:'aireador', luz:'lampara_e14', gas:'quemador', mueble:'ventana_batiente', pared:'pintura_antihongo'}[c.id])}<b>${c.n}</b></button>`).join('')}</div>`;
   d.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => {
     const c = CATS.find(x => x.id === b.dataset.cat); d.remove();
     say(c.n, 'u');
@@ -1926,11 +1952,7 @@ function catGrid() {
 let GREET_TOKEN = 0, GREET_PENDING = false;
 function themeChips() {
   say('Elegí el tema que más se parece:');
-  chips(CATS.map(c => [c.n, () => {
-    say(c.n, 'u');
-    say('¿Cuál de estos se parece a lo que te pasa? Si no está, contámelo con tus palabras.');
-    chips([...c.items.map(k => [TUT[k].n, () => go(TUT[k].n)]), ...(c.extra || []).map(t => [t, () => go(t)])]);
-  }]));
+  catGrid();
 }
 async function sayTyped(msgs, token) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2332,7 +2354,7 @@ function showTut(tut) {
   if (g) Object.assign(g, {tut:keep, done:[]}); else { g = {id:'g' + uid(), cid:CH.code, tut:keep, done:[], ts:Date.now()}; u.guias.unshift(g); }
   u.guias = u.guias.slice(0, 12); save(); renderNav();
   CH.guia = g.id;
-  block(`<button class="card guiacard" data-a="openGuia" data-v="${g.id}">${catImg(RUBRO_IMG[tut.rubro] || 'r_mant', 'tool', 'md')}
+  block(`<button class="card guiacard" data-a="openGuia" data-v="${g.id}">${fotoCaso(tut, 'md')}
     <span class="ct"><span class="eyebrow">Tu guía paso a paso</span><b>${esc(tut.n)}</b><span class="small mut">${tut.steps.length} pasos · ≈ ${tut.min} min · ${esc(tut.lvl)}</span></span>${ico('back').replace('<svg', '<svg class="go"')}</button>`);
   chips([['Abrir la guía', () => ACT.openGuia(g.id), 'p', true], ['Lo resolví', () => resolved()], ['No pude, quiero un profesional', () => { CH.intentos = 'Siguió la guía de HandyGo y no pudo resolverlo'; say('No pude, quiero un profesional', 'u'); derivar(); }]]);
 }
@@ -2472,7 +2494,9 @@ function pumpImgs() {
     IMG_Q.splice(i, 1); IMG_ON++; if (ia) IA_ON++;
     const img = new Image(); img.alt = ''; img.decoding = 'async';
     const done = () => { IMG_ON--; if (ia) IA_ON--; pumpImgs(); };
-    img.onload = () => { if (el.isConnected) { el.innerHTML = ''; el.appendChild(img); } done(); };
+    img.onload = () => {
+      if (el.isConnected) { const id = (src.match(/^\/p\/(\w+)\.webp/) || [])[1]; el.classList.add('foto'); if (ia || FOTO_OBJ.has(id)) el.classList.add('obj'); else if (el.classList.contains('ph')) img.style.objectPosition = fotoPos(id); el.innerHTML = ''; el.appendChild(img); }
+      done(); };
     img.onerror = () => {
       // Un reintento a los pocos segundos (el servicio gratis a veces pide esperar); si tampoco, queda el ícono
       if (ia && !el.dataset.try) { el.dataset.try = 1; setTimeout(() => { IMG_Q.push([el, src]); pumpImgs(); }, 8000); }
@@ -2491,7 +2515,7 @@ function vGaleria() {
   const ids = GLOS.map(g => g.id), cats = [...new Set(GLOS.map(g => g.c))];
   const item = g => `<div class="galitem"><span class="ph" data-src="${esc(termSrc(g))}">${pzIco(g)}</span><b>${esc(g.n)}</b><code>${esc(g.id)}</code></div>`;
   view(`<h2 style="margin:8px 0 4px">Fotos de las piezas</h2>
-    <p class="mut small" style="margin:0">Fotos reales libres de uso (Pixabay, Unsplash y Pexels), guardadas dentro de la app. Las que no tienen foto real las arma la IA la primera vez que se ven. <b id="galN">0</b> de ${ids.length} listas.</p>
+    <p class="mut small" style="margin:0">Fotos reales libres de uso (Pixabay, Unsplash y Pexels), guardadas dentro de la app, recortadas y con el fondo emparejado. Las que no tienen foto real las arma la IA la primera vez que se ven. <b id="galN">0</b> de ${ids.length} listas.</p>
     ${cats.map(c => { const gs = GLOS.filter(g => g.c === c); return `<h3 class="galcat">${esc(CAT_N[c] || c)} <span class="mut small">· ${gs.length}</span></h3><div class="galgrid">${gs.map(item).join('')}</div>`; }).join('')}`);
   const box = $('#view'); loadTermImgs(box);
   const tick = setInterval(() => { const n = box.querySelectorAll('.ph img').length; const el = $('#galN'); if (!el) return clearInterval(tick); el.textContent = n; if (n >= ids.length) clearInterval(tick); }, 1000);
@@ -2768,7 +2792,7 @@ function vPedU() {
   const seg = `<div class="seg segw" role="tablist">${[['curso', 'En curso', curso.length + guias.length], ['res', 'Resueltos', 0], ['pro', 'Profesionales', 0]].map(([k, l, n]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-a="arr" data-v="${k}">${l}${n ? ` <span class="num">${n}</span>` : ''}</button>`).join('')}</div>`;
   let body = '';
   if (tab === 'curso') {
-    const gCard = g => { const n = (g.done || []).filter(Boolean).length, tot = g.tut.steps.length; return `<button class="card guiacard" data-a="openGuia" data-v="${g.id}">${catImg(RUBRO_IMG[g.tut.rubro] || 'r_mant', 'tool', 'md')}
+    const gCard = g => { const n = (g.done || []).filter(Boolean).length, tot = g.tut.steps.length; return `<button class="card guiacard" data-a="openGuia" data-v="${g.id}">${fotoCaso(g.tut, 'md')}
       <span class="ct"><span class="eyebrow">Guía · lo hacés vos</span><b>${esc(g.tut.n)}</b><span class="gprog"><i style="width:${n / tot * 100}%"></i></span><span class="small mut">${n ? `${n} de ${tot} pasos` : `${tot} pasos · ≈ ${g.tut.min} min`}</span></span>${ico('back').replace('<svg', '<svg class="go"')}</button>`; };
     body = resto.length || guias.length ? `<div class="list">${guias.map(gCard).join('')}${resto.map(jobCard).join('')}</div>`
       : dest ? `<button class="card chatentry" data-a="tab" data-v="chat">${catImg('', 'chat', 'sm')}<span class="ce"><b>¿Se rompió algo más?</b><span class="small mut">Contale a Handy</span></span>${flecha()}</button>`
@@ -2779,7 +2803,7 @@ function vPedU() {
     const ahorro = (u.hist || []).filter(h => h.t === 'vos').reduce((a, h) => a + (h.ahorro || 0), 0), gastado = fin.filter(j => j.estado === 'finalizado').reduce((a, j) => a + (j.precio || 0), 0);
     body = items.length ? `<div class="stat one"><button class="card statbtn" data-a="ahorroInfo"><b class="num">${money(ahorro)}</b><span>Ahorrado en arreglos propios ${ico('eye')}</span></button></div>
       <div class="card" style="margin-top:12px"><ul class="hist">${items.map(x => `<li ${x.jid ? `data-a="job" data-v="${x.jid}" style="cursor:pointer"` : ''}>
-      ${catImg(x.t === 'mant' ? 'r_mant' : RUBRO_IMG[x.rubro] || 'r_mant', x.t === 'pro' ? 'tool' : 'check', 'sm')}
+      ${fotoCaso(x, 'sm')}
       <h3 style="font-size:16px;margin:0">${esc(x.caso)}</h3>
       <span class="when">${ago(x.ts)}</span></li>`).join('')}</ul></div>`
       : emptyState('check', 'Todavía no resolviste nada', 'Cada problema que arregles con una guía o con un profesional queda guardado acá.', ['Contale a Handy', 'chat']);
@@ -2804,7 +2828,7 @@ ACT.ahorroInfo = () => {
     <p class="mut">Cada vez que resolvés algo por tu cuenta con una guía, sumamos lo que suele cobrar un profesional de ese rubro por ir a tu casa y hacer un arreglo chico (visita y mano de obra).</p>
     <p class="hint">${REF_TXT}</p>
     <div class="card" style="margin-top:12px"><ul class="hist">${Object.entries(BASE).map(([r, v]) => `<li>${catImg(RUBRO_IMG[r], 'tool', 'sm')}<h3 style="font-size:16px;margin:0">${esc(r)}</h3><span class="num">${money(v)}</span></li>`).join('')}</ul></div>
-    ${vos.length ? `<h3 class="sh" style="margin-top:16px">Tus arreglos</h3><div class="card" style="margin-top:8px"><ul class="hist">${vos.map(h => `<li>${catImg(RUBRO_IMG[h.rubro] || 'r_mant', 'check', 'sm')}<h3 style="font-size:16px;margin:0">${esc(h.caso)}</h3><span class="num">${money(h.ahorro || 0)}</span></li>`).join('')}</ul>
+    ${vos.length ? `<h3 class="sh" style="margin-top:16px">Tus arreglos</h3><div class="card" style="margin-top:8px"><ul class="hist">${vos.map(h => `<li>${fotoCaso(h, 'sm')}<h3 style="font-size:16px;margin:0">${esc(h.caso)}</h3><span class="num">${money(h.ahorro || 0)}</span></li>`).join('')}</ul>
       <p style="margin:12px 0 0;display:flex;justify-content:space-between"><b>Total</b><b class="num">${money(tot)}</b></p></div>` : ''}
     <p class="hint">Son valores de referencia: lo que cobra cada profesional puede variar.</p>
     <button class="btn g w" style="margin-top:12px" data-a="close">Entendido</button>`);
@@ -3039,7 +3063,7 @@ function pedidosHTML() {
   const p = me(), rub = p.rubro.toLowerCase(), U = j => j.f && j.f.urg === 'Es urgente' ? 0 : j.f && j.f.urg === 'Esta semana' ? 1 : 2, js = provQueue().sort((a, b) => U(a) - U(b));
   return `${!p.on ? `<div class="offband">${ico('alert')}<div><b>Estás como “No disponible”</b><span class="small">No te llegan pedidos nuevos.</span></div><button class="btn y sm" data-a="tog">Activarme</button></div>` : ''}
    ${js.length ? `<div class="cifra"><p class="k">${esc(p.rubro)} en tu zona</p><h2 class="n">${js.length} pedido${js.length === 1 ? '' : 's'}</h2></div>` : ''}
-   ${js.length ? `<div class="list">${js.map(j => `<button class="card jobcard pcard" data-a="job" data-v="${j.id}">${catImg(RUBRO_IMG[j.rubro] || 'r_mant', 'tool', 'md')}
+   ${js.length ? `<div class="list">${js.map(j => `<button class="card jobcard pcard" data-a="job" data-v="${j.id}">${fotoCaso(j, 'md')}
      <span class="ct"><b>${esc(j.caso)}</b><span class="small mut">${ico('pin')} ${esc(j.zona.split(',')[0])} · ${ago(j.ts)}</span>
      <span class="meta">${j.f && j.f.urg && j.f.urg !== 'Puede esperar' ? `<span class="tag ${j.f.urg === 'Es urgente' ? 'r' : 'y'}">${esc(j.f.urg)}</span>` : ''}${j.img ? `<span class="tag">${ico('cam')} Con foto</span>` : ''}${j.hard ? '<span class="tag warn">Requiere matriculado</span>' : ''}${CLOUD && j.uid === 'demo' ? '<span class="tag">Ejemplo</span>' : ''}</span></span>${ico('back').replace('<svg', '<svg class="go"')}</button>`).join('')}</div>`
    : emptyState('inbox', 'No hay pedidos nuevos', `Cuando un vecino de tu zona necesite ${esc(rub)}, te lo paso acá con el resumen del caso. — Handy`, ['Revisar mi agenda', 'neg:agenda'])}`;
@@ -3069,7 +3093,7 @@ function vConv(j) {
    <div class="card convhead"><div class="top2">${avatar(j.un, cu.foto, 'lg')}<div style="flex:1;min-width:0"><h2 style="margin:0">${esc(j.un)}</h2><span class="small mut">${esc(j.zona)}</span>
      <div class="small mut">${juntos > 1 ? `${juntos} trabajos juntos` : 'Primer trabajo juntos'}</div></div></div>
      ${cu.dir || cu.tel ? `<div class="cdata">${cu.dir ? `<span>${ico('pin')} ${esc(cu.dir)}</span>` : ''}${cu.tel ? `<span>${ico('phone')} ${esc(cu.tel)}</span>` : ''}</div>` : ''}</div>
-   <button class="card convjob" data-a="convPedido">${catImg(RUBRO_IMG[j.rubro] || 'r_mant', 'tool', 'sm')}<span class="ct"><b>${esc(j.caso)}</b>
+   <button class="card convjob" data-a="convPedido">${fotoCaso(j, 'sm')}<span class="ct"><b>${esc(j.caso)}</b>
      <span class="small mut">${j.turno && j.estado === 'aceptado' ? esc(slotLabel(j.turno)) + ' · ' : ''}${money(j.precio || 0)} · ${stageName(j)}</span></span><span class="textlink">Ver pedido</span></button>
    <div class="sec"><h3 class="sh">Mensajes</h3>${(() => { const last = [...j.msgs].reverse().find(m => m.f !== 's');
      return `<button class="card chatentry" data-a="pchat">${avatar(j.un, cu.foto)}<span class="ce"><b>Chat con ${esc(first(j.un))}</b><span class="small mut">${last ? (last.f === DB.cur.t ? 'Vos: ' : '') + esc(last.t) : 'Escribile para coordinar día y horario.'}</span></span>${ico('back').replace('<svg', '<svg class="go"')}</button>`; })()}</div>`;
@@ -3085,13 +3109,13 @@ function vTrab() {
   const term = mine.filter(j => j.prov === p.id && ['finalizado', 'cancelado'].includes(j.estado)).sort((a, b) => (b.fin || b.ts) - (a.fin || a.ts));
   const perd = mine.filter(j => j.prov !== p.id && j.estado !== 'nuevo').sort((a, b) => b.ts - a.ts);
   const conf = mine.filter(j => j.prov === p.id && j.estado === 'aceptado').sort((a, b) => String(a.turno || '').localeCompare(String(b.turno || '')));
-  const card = (j, st, cls) => `<button class="card jobcard pcard" data-a="job" data-v="${j.id}">${catImg(RUBRO_IMG[j.rubro] || 'r_mant', 'tool', 'md')}
+  const card = (j, st, cls) => `<button class="card jobcard pcard" data-a="job" data-v="${j.id}">${fotoCaso(j, 'md')}
      <span class="ct"><b>${esc(j.caso)}</b><span class="small mut">${esc(j.un)} · ${esc(j.zona.split(',')[0])}</span>
      <span class="stagetxt ${cls}">${st}</span></span>
      ${j.prov === p.id && j.precio ? `<span class="price" style="font-size:16px">${money(j.precio)}</span>` : ''}</button>`;
   const seg = `<div class="seg segw" role="tablist">${[['nuevos', 'Nuevos', nq], ['presu', 'Enviados', presu.length], ['term', 'Trabajos', conf.length]].map(([k, l, n]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-a="trabSeg" data-v="${k}">${l}${n ? ` <span class="num">${n}</span>` : ''}</button>`).join('')}</div>`;
   let body = '';
-  const confH = conf.length ? `<div class="list">${conf.map(j => `<button class="card jobcard pcard" data-a="conv" data-v="${j.id}">${catImg(RUBRO_IMG[j.rubro] || 'r_mant', 'tool', 'md')}
+  const confH = conf.length ? `<div class="list">${conf.map(j => `<button class="card jobcard pcard" data-a="conv" data-v="${j.id}">${fotoCaso(j, 'md')}
      <span class="ct"><b>${esc(j.caso)}</b><span class="small mut">${esc(j.un)} · ${esc(j.zona.split(',')[0])}</span><span class="stagetxt y">${j.turno ? esc(slotLabel(j.turno)) : 'A coordinar'}</span></span>
      <span class="price" style="font-size:16px">${money(j.precio)}</span></button>`).join('')}</div>` : '';
   if (tab === 'nuevos') body = pedidosHTML();
@@ -3108,7 +3132,7 @@ ACT.cobradoInfo = () => {
   const p = me(), fin = DB.jobs.filter(j => j.prov === p.id && j.estado === 'finalizado' && (j.fin || j.ts) >= m0.getTime()).sort((a, b) => (b.fin || b.ts) - (a.fin || a.ts)), tot = fin.reduce((a, j) => a + (j.precio || 0), 0);
   sheet(`<h2>Cobrado este mes</h2>
     <p class="mut">Sumamos el precio que aceptó el cliente en cada trabajo que terminaste este mes. Los cancelados no cuentan.</p>
-    ${fin.length ? `<div class="card" style="margin-top:12px"><ul class="hist">${fin.map(j => `<li>${catImg(RUBRO_IMG[j.rubro] || 'r_mant', 'check', 'sm')}<h3 style="font-size:16px;margin:0">${esc(j.caso)}</h3><span class="num">${money(j.precio || 0)}</span></li>`).join('')}</ul>
+    ${fin.length ? `<div class="card" style="margin-top:12px"><ul class="hist">${fin.map(j => `<li>${fotoCaso(j, 'sm')}<h3 style="font-size:16px;margin:0">${esc(j.caso)}</h3><span class="num">${money(j.precio || 0)}</span></li>`).join('')}</ul>
       <p style="margin:12px 0 0;display:flex;justify-content:space-between"><b>Total</b><b class="num">${money(tot)}</b></p></div>` : ''}
     <p class="hint">Si cobraste algo aparte fuera de la app (materiales, un extra), no figura acá.</p>
     <button class="btn g w" style="margin-top:12px" data-a="close">Entendido</button>`);
