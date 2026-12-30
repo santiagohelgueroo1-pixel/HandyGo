@@ -464,9 +464,11 @@ label.chk input{width:20px;height:20px;accent-color:var(--pri);flex:none;margin:
 .gprog i{display:block;height:100%;background:var(--ok);border-radius:99px}
 #log .guiacard{align-self:stretch}
 .tut.guia{margin-bottom:8px}
-.kitgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.kititem{display:flex;flex-direction:column;gap:8px;padding:10px;border:0;text-align:left;cursor:pointer;color:var(--ink)}
-.kititem b{font:600 14px/1.25 var(--f-display)}
+.kitlist{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.kitlist button{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px 8px 8px;border:0;background:none;text-align:left;color:var(--ink);cursor:pointer}
+.kitlist button+button{border-top:1px solid var(--line)}
+.kitlist b{flex:1;font:600 16px/1.25 var(--f-display)}
+.kitlist .go{width:18px;height:18px;transform:rotate(180deg);fill:none;stroke:var(--mut);stroke-width:1.75;flex:none}
 .remind{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;cursor:pointer;color:var(--ink);background:var(--priSoft);box-shadow:none;margin-bottom:12px;padding:14px 16px}
 .remind>svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--pri);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.remind b{display:block;font:600 16px/1.25 var(--f-display)}
 .urgband{display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:12px;border-radius:14px;background:#FBE3DF;color:#8A2416}.urgband svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -643,13 +645,6 @@ h3.sh{font:600 16px/1.25 var(--f-display);margin:0 0 12px;color:var(--ink)}
 .settings button svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;color:var(--mut)}
 .settings button .go{margin-left:auto;transform:rotate(180deg)}
 .dangerlink{border:0;background:none;color:var(--bad);font:600 14px/1 var(--f-body);padding:12px;margin:8px auto 0;display:block}
-.cats{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
-.cats button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px;text-align:left;color:var(--ink);font:600 14px/1.2 var(--f-display);min-height:84px}
-.cats button .ci{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--priSoft);color:var(--pri)}
-.cats button .ci.w{background:var(--warnSoft);color:var(--warnInk)}
-.cats button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.cats button:hover{border-color:var(--pri)}
-.cats button.full{grid-column:1/-1;flex-direction:row;align-items:center;min-height:0}
 .matcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;color:var(--ink)}
 #tour{position:absolute;inset:0;z-index:45}
 #tour .hole{position:absolute;border-radius:16px;box-shadow:0 0 0 9999px rgba(14,24,19,.66);transition:all .35s ease;pointer-events:none}
@@ -895,11 +890,14 @@ button.cifra{display:block;width:100%;border:0;background:none;padding:0;text-al
 .seg button,.seg.segw button{min-height:40px}
 button.textlink{min-height:36px}
 label.chk{align-items:center;margin-top:12px;min-height:44px}label.chk input{width:22px;height:22px;flex:none}
-.cats button{padding:0;overflow:hidden;gap:0}.cats button .cimg.foto{width:100%;height:auto;aspect-ratio:16/9;border-radius:0}.cats button>b{padding:12px;font:600 14px/1.25 var(--f-display)}
-.cats button.full .cimg.foto{width:50%}
+.opc{flex:none;align-self:flex-start;width:min(280px,86%);background:var(--surface);border:1px solid var(--line);border-radius:4px 16px 16px 16px;overflow:hidden}
+.opc button{display:block;width:100%;min-height:44px;padding:10px 14px;border:0;background:none;text-align:left;color:var(--pri);font:600 14px/1.3 var(--f-body)}
+.opc button+button{border-top:1px solid var(--line)}
+.opc button:active{background:var(--priSoft)}
 .pz .ph{padding:0}.pz>span:last-child{padding-bottom:0;margin-bottom:8px}
 .cimg.foto{isolation:isolate;background:var(--sunk);border:0}
 .cimg.foto.md{width:64px;height:64px}
+.cimg.foto.xl{aspect-ratio:2/1}
 .cimg.foto img{inset:0;width:100%;height:100%;object-fit:cover;background:none}
 .cimg.foto.obj,.ph.foto.obj,.termimg.foto.obj{background:#DDEBDF!important;isolation:isolate}
 .cimg.foto.obj img{inset:7%;width:86%;height:86%;object-fit:contain;mix-blend-mode:multiply}
@@ -1938,21 +1936,20 @@ const CATS = [
   {id:'mueble', n:'Puertas, ventanas y muebles', ic:'hinge', items:['puerta', 'cerradura', 'burlete', 'persiana', 'cajon', 'mueble', 'silla']},
   {id:'pared', n:'Paredes y baño', ic:'brush', items:['cuadro', 'agujero', 'hongos', 'silicona'], extra:['Tengo una grieta en la pared']}
 ];
-function catGrid() {
-  const d = document.createElement('div'); d.className = 'chips bot'; d.style.width = '100%';
-  d.innerHTML = `<div class="cats">${CATS.map((c, i) => `<button type="button" data-cat="${c.id}" class="${i === CATS.length - 1 ? 'full' : ''}">${foto({agua:'aireador', luz:'lampara_e14', gas:'quemador', mueble:'ventana_batiente', pared:'pintura_antihongo'}[c.id])}<b>${c.n}</b></button>`).join('')}</div>`;
-  d.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => {
-    const c = CATS.find(x => x.id === b.dataset.cat); d.remove();
-    say(c.n, 'u');
-    say('¿Cuál de estos se parece a lo que te pasa? Si no está, contámelo con tus palabras.');
-    chips([...c.items.map(k => [TUT[k].n, () => go(TUT[k].n)]), ...(c.extra || []).map(t => [t, () => go(t)])]);
-  });
-  LOG().appendChild(d); scrollLog();
+// Opciones en lista compacta, una debajo de la otra, como en un chat
+function listaChat(items) {
+  const d = document.createElement('div'); d.className = 'opc bot'; d.setAttribute('role', 'group');
+  items.forEach(([t, f]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { d.remove(); f(); }; d.appendChild(b); });
+  LOG().appendChild(d); scrollLog(d);
 }
 let GREET_TOKEN = 0, GREET_PENDING = false;
 function themeChips() {
   say('Elegí el tema que más se parece:');
-  catGrid();
+  listaChat(CATS.map(c => [c.n, () => {
+    say(c.n, 'u');
+    say('¿Cuál se parece a lo que te pasa? Si no está, contámelo con tus palabras.');
+    listaChat([...c.items.map(k => [TUT[k].n, () => go(TUT[k].n)]), ...(c.extra || []).map(t => [t, () => go(t)])]);
+  }]));
 }
 async function sayTyped(msgs, token) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3470,7 +3467,7 @@ ACT.taskInfo = id => {
 function vHerr() {
   view(`${casaBackBtn()}
    <h2 style="margin:12px 0 12px">Herramientas básicas</h2>
-   <div class="kitgrid" style="margin-top:16px">${KIT.map((x, i) => `<button class="card kititem" data-a="kitInfo" data-v="${i}">${kitImg(x, 'lg')}<b>${esc(x.n)}</b></button>`).join('')}</div>
+   <div class="kitlist">${KIT.map((x, i) => `<button data-a="kitInfo" data-v="${i}">${kitImg(x, 'kit')}<b>${esc(x.n)}</b>${flecha()}</button>`).join('')}</div>
    ${brandRec()}
    <button class="btn w" style="margin-top:16px" data-a="ferre" data-v="casa">${ico('pin')} Ver ferreterías cerca</button>`);
 }
