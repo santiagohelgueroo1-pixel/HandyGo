@@ -335,8 +335,9 @@ label.f input:focus,label.f select:focus,label.f textarea:focus{border-color:var
 .m .ticket::before,.m .ticket::after{background:var(--bg)}
 .ticket .tk{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:700 14px/1 var(--f-mono);color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
 .ticket h4{margin:8px 0 12px;font:600 16px/1.3 var(--f-display)}
-.ticket dl{margin:0;padding-top:12px;border-top:2px dashed var(--line);display:grid;grid-template-columns:auto 1fr;gap:8px 12px}
-.ticket dt{font:700 14px/1.5 var(--f-mono);color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.ticket dl{margin:0;padding-top:12px;border-top:2px dashed var(--line);display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px 12px}
+.ticket dt{font:500 14px/1.5 var(--f-body);color:var(--mut)}
+.ticket dt::first-letter{text-transform:uppercase}
 .ticket dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .ticket .photo{width:64px;height:64px;object-fit:cover;border-radius:8px}
 .ticket .touched{display:flex;gap:8px;align-items:flex-start;background:var(--warnSoft);color:var(--warnInk);border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px}
@@ -888,6 +889,12 @@ button.cifra{display:block;width:100%;border:0;background:none;padding:0;text-al
   .offer2 .oh{flex-wrap:wrap}.offer2 .oh .op{flex:1 0 100%;display:flex;align-items:baseline;justify-content:space-between}
   .offers{grid-template-columns:minmax(0,1fr)}
 }
+.back{min-height:44px;margin:-8px 0 0;padding-right:16px}
+.portada .back{margin:-8px 0 0}
+.ahead .back{margin:-8px 0 4px}
+.seg button,.seg.segw button{min-height:40px}
+button.textlink{min-height:36px}
+label.chk{align-items:center;margin-top:12px;min-height:44px}label.chk input{width:22px;height:22px;flex:none}
 @media (prefers-reduced-transparency:reduce){.vidrio{background:#2B4638;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 </head>
@@ -1536,9 +1543,7 @@ ACT.reg = t => {
   NEXT_ANIM = 'right';
   view(`<div id="regHead">${ahead('role', p ? 'Creá tu perfil de profesional' : 'Creá tu cuenta', p ? 'Paso 1 de 2 · Tus datos' : 'Te lleva un minuto.', p ? 1 : 0)}</div>
    <div class="stack" id="step1">
-   ${fotoPicker('regFoto', 'reg', REG.foto)}
    ${field('nombre', 'Nombre y apellido', 'text', 'Ej: Sofía Martínez')}
-   ${field('usuario', 'Nombre de usuario', 'text', 'Ej: sofi.martinez', 'Para ingresar sin el mail. De 3 a 20 letras o números, sin espacios (podés usar . y _)')}
    ${field('mail', 'Mail', 'email', 'vos@mail.com')}
    ${field('pass', 'Contraseña', 'password', '', 'Mínimo 8 caracteres')}
    ${field('zona', p ? 'Zona donde trabajás' : 'Barrio', 'text', 'Ej: Almagro, CABA', 'Por ahora HandyGo funciona solo en CABA')}
@@ -1557,13 +1562,9 @@ ACT.reg = t => {
 };
 // Validación de los datos de la cuenta (usuario, mail y contraseña)
 async function checkCuenta(val) {
-  const usu = val('usuario').toLowerCase();
   if (!val('nombre') || !val('zona')) return 'Completá tu nombre y tu zona.';
-  if (!USU_RE.test(usu)) return 'Revisá el nombre de usuario: de 3 a 20 letras o números, sin espacios ni acentos (podés usar . y _).';
   if (!/^\S+@\S+\.\S+$/.test(val('mail'))) return 'Revisá el mail: tiene que tener el formato nombre@dominio.com.';
   if (val('pass').length < 8) return 'La contraseña necesita al menos 8 caracteres.';
-  try { const d = await libre(usu, null); if (!d.usuario) return 'Ese nombre de usuario ya existe. Probá con otro.'; }
-  catch (e) { return 'No pudimos conectarnos. Revisá tu conexión e intentá de nuevo.'; }
   return '';
 }
 ACT.regNext = async (x, btn) => {
@@ -1583,7 +1584,7 @@ ACT.regPrev = () => {
 ACT.dni = (v, b) => { b.disabled = true; b.textContent = 'Simulando…'; setTimeout(() => { REG.dni = true; b.disabled = false; b.className = 'btn w'; b.style.cssText = 'border-color:var(--ok);color:var(--ok)'; b.innerHTML = ico('check') + ' Verificación simulada'; }, 1200); };
 ACT.doReg = async (v, btn) => {
   const val = id => ($('#' + id)?.value || '').trim();
-  const d = {id:uid(), nombre:val('nombre'), usuario:val('usuario').toLowerCase(), mail:val('mail').toLowerCase(), pass:val('pass'), zona:val('zona'), foto:REG.foto || null};
+  const d = {id:uid(), nombre:val('nombre'), mail:val('mail').toLowerCase(), pass:val('pass'), zona:val('zona'), foto:REG.foto || null};
   let e = '';
   if (REG.t === 'u') { const done = busy(btn, 'Revisando…'); e = await checkCuenta(val); done(); }
   if (e) {}
@@ -1606,6 +1607,7 @@ ACT.doReg = async (v, btn) => {
 const DEMO_FIN = {Plomería:[['Cambio de flexible del lavatorio', 16000, 6], ['Destapación de la pileta de la cocina', 21000, 40]],
   Gas:[['Revisión del calefón', 26000, 6], ['Cambio de la llave de paso de la cocina', 30000, 40]]};
 function seedProvFin(p) {
+  if (CLOUD && !/^(daniel|graciela)\.demo@handygo\.app$/.test(p.mail || '')) return;   // a un profesional real no se le inventan trabajos ni cobros
   if (DB.jobs.some(j => j.prov === p.id && j.seedFin)) return;
   const rev = p.rev || [];
   (DEMO_FIN[p.rubro] || []).forEach(([caso, precio, dias], i) => { const t = Date.now() - dias * 864e5, r = rev[i];
@@ -1724,21 +1726,17 @@ let TOUR_ON = false, TOUR_I = 0, TOUR_STEPS = [];
 // El recorrido de bienvenida lo hace Handy, en primera persona, pasando por cada sección
 const TOURS = {
   u:[
-    {t:'¡Hola! Soy Handy', d:'Soy el asistente de HandyGo. Te acompaño a entender qué le pasa a tu casa y a resolverlo. Dame un minuto y te muestro todo.', tab:'chat'},
-    {sel:'#nav [data-v="chat"]', tab:'chat', ic:'chat', lbl:'Handy', t:'Acá charlamos', d:'Contame qué se rompió con texto, una foto o un audio. Si es seguro, te guío paso a paso. Si no, te freno y te conecto con un profesional.'},
+    {t:'¡Hola! Soy Handy', d:'Soy el asistente de HandyGo. Te acompaño a entender qué le pasa a tu casa y a resolverlo. Te muestro lo principal.', tab:'chat'},
+    {sel:'#nav [data-v="chat"]', tab:'chat', ic:'chat', lbl:'Handy', t:'Acá charlamos', d:'Contame qué se rompió con texto, una foto o un audio. Si es seguro, te guío paso a paso. Si no, te freno y te conecto con un profesional. Cada problema nuevo usa una consulta.'},
     {sel:'#nav [data-v="ped"]', tab:'ped', ic:'clip', lbl:'Arreglos', t:'Tus arreglos', d:'Acá quedan los que están en curso con sus presupuestos, los que ya resolviste y los profesionales que contrataste.'},
     {sel:'#nav [data-v="casa"]', tab:'casa', ic:'home', lbl:'Mi casa', t:'Tu casa, al día', d:'Cada temporada te dejo acá los arreglos que conviene hacer y por qué. También tenés las herramientas básicas y las ferreterías cerca.'},
-    {sel:'#hpill', ic:'chat', lbl:'Consultas', t:'Tus consultas', d:'Cada problema nuevo que me contás usa una consulta. Seguir hablando del mismo problema, o preguntarme cómo usar la app, no gasta.'},
-    {sel:'#nav [data-v="per"]', tab:'per', ic:'user', lbl:'Perfil', t:'Tu perfil', d:'Tus datos, tu foto y los ajustes. Y si te perdés en la app, preguntame a mí, por ejemplo “¿dónde cambio mi foto?”, y te llevo.'},
     {t:'Listo, te espero acá', d:'Cuando quieras, contame qué pasa en tu casa.', tab:'chat', last:'Empezar'}
   ],
   p:[
     {t:'¡Hola! Soy Handy', d:'Soy el asistente de HandyGo. Charlo con los clientes para entender el problema y te lo paso ordenado, así no arrancás de cero. Te muestro cómo funciona.', tab:'trab'},
     {sel:'#nav [data-v="trab"]', tab:'trab', ic:'inbox', lbl:'Pedidos', t:'Pedidos', d:'Los pedidos nuevos de tu zona, con el resumen que armo yo, los presupuestos que mandaste y los trabajos terminados.'},
     {sel:'#nav [data-v="cli"]', tab:'cli', ic:'chat', lbl:'Clientes', t:'Tus clientes', d:'Cuando un cliente acepta tu presupuesto, se abre acá la conversación con esa persona, junto con su pedido y el turno.'},
-    {sel:'#nav [data-v="neg"]', tab:'neg', ic:'tool', lbl:'Mi negocio', t:'Tu negocio', d:'Tu agenda, tus precios y condiciones, tus reseñas y HandyGo+. Cada cosa en su lugar.'},
-    {sel:'#hpill', ic:'check', lbl:'Disponible', t:'Pausar pedidos', d:'Tocá acá cuando no puedas tomar trabajos nuevos.'},
-    {sel:'#nav [data-v="per"]', tab:'per', ic:'user', lbl:'Perfil', t:'Tu perfil', d:'Armalo por partes: foto, presentación, tu oficio y fotos de trabajos. Te marco qué te falta para que quede completo.'},
+    {sel:'#nav [data-v="neg"]', tab:'neg', ic:'tool', lbl:'Mi negocio', t:'Tu negocio', d:'Tu agenda, tus precios y condiciones, tus reseñas y HandyGo+. Con el botón “Disponible” de arriba pausás los pedidos.'},
     {t:'Listo', d:'Te aviso cuando entre un pedido para vos.', tab:'trab', last:'Empezar'}
   ]
 };
@@ -1804,7 +1802,7 @@ function render() {
   const inChat = V.tab === 'chat' && !V.job && c.t === 'u';
   const hs = $('#hs'); hs.className = ''; hs.textContent = '';
   const ha = $('#hacts'); ha.hidden = !inChat;
-  ha.innerHTML = inChat ? `<button class="hbtn" data-a="history" aria-label="Historial de consultas" title="Historial">${ico('clock')}</button><button class="hbtn hnew" data-a="newCase" aria-label="Nuevo problema" title="Nuevo problema">${ico('plus')}<span>Nuevo</span></button>` : '';
+  ha.innerHTML = inChat ? `<button class="hbtn" data-a="history" aria-label="Historial de consultas" title="Historial">${ico('clock')}</button><button class="hbtn hnew" data-a="newCase" aria-label="Nuevo problema" title="Nuevo problema">${ico('plus')}</button>` : '';
   if (inChat) setMode();
   const hp = $('#hpill'); hp.hidden = c.t === 'u' && !(V.tab === 'chat' && !V.job);
   if (c.t === 'u') { hp.className = 'pill'; hp.dataset.a = 'credits'; hp.innerHTML = u.plus ? `${MARK} HandyGo+` : `<span class="num">${u.cr}</span> consultas`; }
@@ -1868,7 +1866,7 @@ function vChat() {
   } else { view('', true); $('#view').appendChild(chatEl); }
   setMode(); scrollLog();
 }
-function setMode() { const hs = $('#hs'); if (!hs || !DB.cur || V.tab !== 'chat' || V.job || DB.cur.t !== 'u') return; hs.className = 'on' + (AI_OK === false ? ' off' : ''); hs.innerHTML = '<i></i>' + (AI_OK === false ? 'Sin conexión · guías revisadas' : 'En línea'); }
+function setMode() { const hs = $('#hs'); if (!hs || !DB.cur || V.tab !== 'chat' || V.job || DB.cur.t !== 'u') return; hs.className = 'on' + (AI_OK === false ? ' off' : ''); hs.innerHTML = '<i></i>' + (AI_OK === false ? 'Sin conexión' : 'En línea'); }
 const LOG = () => chatEl.querySelector('#log');
 // Cuando contesta Handy, el chat queda en el comienzo de su respuesta (el resto se lee bajando)
 let ANCH = null;
@@ -2095,6 +2093,7 @@ ACT.send = () => { const i = chatEl.querySelector('#inp'); const t = i.value.tri
 function askCredit(nuevo, yes, no) {
   const u = me();
   if (UPLUS()) return yes();
+  if (!nuevo && u.cr > 0) return yes();   // la primera consulta no se pregunta: el aviso dice cuántas quedan
   if (u.cr <= 0) { useCredit(nuevo); if (no) no(true); return; }
   say(`${nuevo ? 'Esto es un problema nuevo. ' : ''}¿Usamos 1 consulta? Te ${u.cr === 1 ? 'queda' : 'quedan'} <b>${u.cr}</b>.`);
   chips([['Sí, usar 1 consulta', () => { say('Sí, usar 1 consulta', 'u'); yes(); }, 'p'], ['No', () => { say('No', 'u'); if (no) no(); say('Dale, no gasté nada.'); }]]);
@@ -2135,7 +2134,7 @@ const APP_HELP = [
   {re:/temporada|mantenimiento|recomend|mi casa/, r:'En Mi casa te dejo los arreglos que conviene hacer en cada temporada y por qué, para que nada te agarre desprevenido.', to:'temporada'},
   {re:/rese[ñn]a|calific|estrellas/, r:'Cuando un trabajo termina, lo marcás como terminado desde Arreglos y ahí podés dejar tu reseña al profesional.', to:'arreglos'},
   {re:/tutorial|c[oó]mo funciona|c[oó]mo se usa|para qu[eé] sirve (la app|handygo)/, r:'Te muestro de nuevo cómo funciona la app, en un minuto.', to:'tutorial'},
-  {re:/cerrar sesi[oó]n|salir de la cuenta|eliminar (mi )?cuenta|borrar (mi )?cuenta|t[eé]rminos|privacidad/, r:'Eso está en Perfil, abajo de todo, en Ajustes.', to:'ajustes'},
+  {re:/cerrar sesi[oó]n|salir de la cuenta|eliminar (mi )?cuenta|borrar (mi )?cuenta|t[eé]rminos|privacidad/, r:'Eso está en Perfil, en Ajustes. Lo de tu cuenta y los términos, en “Ayuda y cuenta”.', to:'ajustes'},
   {re:/modo oscuro|tema oscuro|colores/, r:'La app usa el modo claro u oscuro según cómo tengas configurado tu teléfono.', to:null},
   {re:/qui[eé]n sos|qu[eé] sos|handy/, r:'Soy Handy, el asistente de HandyGo. Te ayudo a entender qué le pasa a tu casa, te guío para arreglarlo cuando es seguro y, si hace falta, te conecto con un profesional.', to:null}
 ];
@@ -2848,6 +2847,10 @@ function vJob() {
   if (isU && j.uid === DB.cur.id && j.estado === 'nuevo') h += `<div class="jcancel"><button class="dangerlink" data-a="cancelJob">Ya no lo necesito, cancelar el arreglo</button></div>`;
   if (!['nuevo', 'cancelado'].includes(j.estado)) {
     const p = provInfo(j.prov);
+    if (isU && j.estado === 'finalizado' && !j.review) h += `<div><div class="card revcard"><h3>¿Cómo te fue con ${esc(first(p.n))}?</h3><p class="mut small">Tu reseña ayuda a otros vecinos a elegir.</p>
+      <div class="ratebtns" style="margin:12px 0">${[1, 2, 3, 4, 5].map(n => `<button data-a="rate" data-v="${n}" aria-label="${n} estrellas">${n}★</button>`).join('')}</div>
+      <label class="f" for="rc">Comentario (opcional)<textarea id="rc" rows="2" placeholder="Ej: llegó a horario y explicó todo"></textarea></label>
+      <button class="btn p w" style="margin-top:16px" data-a="sendRev">Publicar reseña</button></div></div>`;
     if (!viene) h += `<div class="sec"><h3 class="sh">${isU ? 'Tu profesional' : 'Tu cliente'}</h3><div class="card pcard"><div class="oh">
       ${isU ? avatar(p.n, p.foto) : avatar(j.un, (DB.users.find(x => x.id === j.uid) || {}).foto)}<div class="on"><h3>${esc(isU ? p.n : j.un)}</h3><span class="small mut">${isU ? esc(p.r) + (p.m ? ' · ' + esc(p.m) : '') : esc(j.zona)}</span></div><div class="op"><span>Precio acordado</span><b class="price">${money(j.precio)}</b></div></div>
       ${j.turno && j.estado === 'aceptado' ? `<div class="pturno">${ico('cal')}<span><span class="small">Turno</span><b>${esc(slotLabel(j.turno))}</b></span></div>` : ''}
@@ -2859,10 +2862,6 @@ function vJob() {
       h += `<div class="sec jfin"><button class="btn ${ya ? 'p' : 'g'} w" data-a="fin">${isU ? 'El trabajo está terminado' : 'Marcar como terminado'}</button><p class="hint">${ya ? `Así deja de aparecer como pendiente${isU ? ' y podés dejar tu reseña' : ''}.` : 'Tocalo cuando el trabajo esté hecho.'}</p></div>`; }
     if (isU && j.uid === DB.cur.id && ['nuevo', 'aceptado'].includes(j.estado))
       h += `<div class="jcancel"><button class="dangerlink" data-a="cancelJob">${j.estado === 'nuevo' ? 'Ya no lo necesito, cancelar el arreglo' : 'Cancelar el trabajo'}</button></div>`;
-    if (isU && j.estado === 'finalizado' && !j.review) h += `<div class="sec"><h3 class="sh">Tu reseña</h3><div class="card revcard"><h3>¿Cómo te fue con ${esc(first(p.n))}?</h3><p class="mut small">Tu reseña ayuda a otros vecinos a elegir.</p>
-      <div class="ratebtns" style="margin:12px 0">${[1, 2, 3, 4, 5].map(n => `<button data-a="rate" data-v="${n}" aria-label="${n} estrellas">${n}★</button>`).join('')}</div>
-      <label class="f" for="rc">Comentario (opcional)<textarea id="rc" rows="2" placeholder="Ej: llegó a horario y explicó todo"></textarea></label>
-      <button class="btn p w" style="margin-top:16px" data-a="sendRev">Publicar reseña</button></div></div>`;
     if (j.review) h += `<div class="sec"><h3 class="sh">Tu reseña</h3><div class="card"><b>Calificaste ${'★'.repeat(j.review.s)}</b>${j.review.c ? `<p class="mut small" style="margin:8px 0 0">“${esc(j.review.c)}”</p>` : ''}</div></div>`;
   }
   if (!isU && j.estado === 'nuevo') { const mine = j.offers.find(o => o.pid === DB.cur.id);
@@ -3039,11 +3038,10 @@ const perBackBtn = () => `<button class="back" data-a="cancelEdit">${ico('back')
 function pedidosHTML() {
   const p = me(), rub = p.rubro.toLowerCase(), U = j => j.f && j.f.urg === 'Es urgente' ? 0 : j.f && j.f.urg === 'Esta semana' ? 1 : 2, js = provQueue().sort((a, b) => U(a) - U(b));
   return `${!p.on ? `<div class="offband">${ico('alert')}<div><b>Estás como “No disponible”</b><span class="small">No te llegan pedidos nuevos.</span></div><button class="btn y sm" data-a="tog">Activarme</button></div>` : ''}
-   ${(() => { const n = js.filter(j => j.f && j.f.urg === 'Es urgente').length; return n ? `<div class="urgband">${ico('alert')}<b>Tenés ${n === 1 ? '1 pedido urgente' : n + ' pedidos urgentes'}</b></div>` : ''; })()}
-   ${js.length ? handySays(`Te ${js.length === 1 ? 'llegó 1 pedido' : `llegaron ${js.length} pedidos`} de ${esc(rub)} en tu zona. Ya hablé con cada cliente: tocá uno y vas a ver el resumen.`) : ''}
-   ${js.length ? `<div class="list" style="margin-top:16px">${js.map(j => `<button class="card jobcard pcard" data-a="job" data-v="${j.id}">${catImg(RUBRO_IMG[j.rubro] || 'r_mant', 'tool', 'md')}
+   ${js.length ? `<div class="cifra"><p class="k">${esc(p.rubro)} en tu zona</p><h2 class="n">${js.length} pedido${js.length === 1 ? '' : 's'}</h2></div>` : ''}
+   ${js.length ? `<div class="list">${js.map(j => `<button class="card jobcard pcard" data-a="job" data-v="${j.id}">${catImg(RUBRO_IMG[j.rubro] || 'r_mant', 'tool', 'md')}
      <span class="ct"><b>${esc(j.caso)}</b><span class="small mut">${ico('pin')} ${esc(j.zona.split(',')[0])} · ${ago(j.ts)}</span>
-     <span class="meta">${j.f && j.f.urg && j.f.urg !== 'Puede esperar' ? `<span class="tag ${j.f.urg === 'Es urgente' ? 'r' : 'y'}">${esc(j.f.urg)}</span>` : ''}${j.img ? `<span class="tag">${ico('cam')} Con foto</span>` : ''}${j.hard ? '<span class="tag warn">Requiere matriculado</span>' : ''}</span></span>${ico('back').replace('<svg', '<svg class="go"')}</button>`).join('')}</div>`
+     <span class="meta">${j.f && j.f.urg && j.f.urg !== 'Puede esperar' ? `<span class="tag ${j.f.urg === 'Es urgente' ? 'r' : 'y'}">${esc(j.f.urg)}</span>` : ''}${j.img ? `<span class="tag">${ico('cam')} Con foto</span>` : ''}${j.hard ? '<span class="tag warn">Requiere matriculado</span>' : ''}${CLOUD && j.uid === 'demo' ? '<span class="tag">Ejemplo</span>' : ''}</span></span>${ico('back').replace('<svg', '<svg class="go"')}</button>`).join('')}</div>`
    : emptyState('inbox', 'No hay pedidos nuevos', `Cuando un vecino de tu zona necesite ${esc(rub)}, te lo paso acá con el resumen del caso. — Handy`, ['Revisar mi agenda', 'neg:agenda'])}`;
 }
 // Clientes: una conversación por cada trabajo aceptado
@@ -3081,7 +3079,7 @@ function vConv(j) {
 ACT.convPedido = () => { const j = DB.jobs.find(x => x.id === V.job); if (!j) return;
   sheet(`${ticketHTML({...j, zona:j.zona})}${j.f ? '' : ''}<button class="btn g w" style="margin-top:16px" data-a="close">Cerrar</button>`); };
 function vTrab() {
-  const p = me(), tab = V.trabSeg || 'nuevos', nq = provQueue().length;
+  const p = me(), tab = V.trabSeg === 'conf' ? 'term' : V.trabSeg || 'nuevos', nq = provQueue().length;
   const mine = DB.jobs.filter(j => j.prov === p.id || j.offers.some(o => o.pid === p.id));
   const presu = mine.filter(j => j.estado === 'nuevo' && j.prov !== p.id);
   const term = mine.filter(j => j.prov === p.id && ['finalizado', 'cancelado'].includes(j.estado)).sort((a, b) => (b.fin || b.ts) - (a.fin || a.ts));
@@ -3091,18 +3089,17 @@ function vTrab() {
      <span class="ct"><b>${esc(j.caso)}</b><span class="small mut">${esc(j.un)} · ${esc(j.zona.split(',')[0])}</span>
      <span class="stagetxt ${cls}">${st}</span></span>
      ${j.prov === p.id && j.precio ? `<span class="price" style="font-size:16px">${money(j.precio)}</span>` : ''}</button>`;
-  const seg = `<div class="seg segw" role="tablist">${[['nuevos', 'Nuevos', nq], ['presu', 'Presup.', presu.length], ['conf', 'Confirmados', conf.length], ['term', 'Terminados', 0]].map(([k, l, n]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-a="trabSeg" data-v="${k}">${l}${n ? ` <span class="num">${n}</span>` : ''}</button>`).join('')}</div>`;
+  const seg = `<div class="seg segw" role="tablist">${[['nuevos', 'Nuevos', nq], ['presu', 'Enviados', presu.length], ['term', 'Trabajos', conf.length]].map(([k, l, n]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-a="trabSeg" data-v="${k}">${l}${n ? ` <span class="num">${n}</span>` : ''}</button>`).join('')}</div>`;
   let body = '';
-  if (tab === 'nuevos') body = pedidosHTML();
-  else if (tab === 'conf') body = conf.length ? `<div class="list">${conf.map(j => `<button class="card jobcard pcard" data-a="conv" data-v="${j.id}">${catImg(RUBRO_IMG[j.rubro] || 'r_mant', 'tool', 'md')}
+  const confH = conf.length ? `<div class="list">${conf.map(j => `<button class="card jobcard pcard" data-a="conv" data-v="${j.id}">${catImg(RUBRO_IMG[j.rubro] || 'r_mant', 'tool', 'md')}
      <span class="ct"><b>${esc(j.caso)}</b><span class="small mut">${esc(j.un)} · ${esc(j.zona.split(',')[0])}</span><span class="stagetxt y">${j.turno ? esc(slotLabel(j.turno)) : 'A coordinar'}</span></span>
-     <span class="price" style="font-size:16px">${money(j.precio)}</span></button>`).join('')}</div>`
-    : emptyState('cal', 'No tenés trabajos confirmados', 'Cuando un cliente acepte tu presupuesto, el trabajo aparece acá con su turno.', ['Ver pedidos nuevos', 'trab:nuevos']);
+     <span class="price" style="font-size:16px">${money(j.precio)}</span></button>`).join('')}</div>` : '';
+  if (tab === 'nuevos') body = pedidosHTML();
   else if (tab === 'presu') body = presu.length || perd.length ? `${presu.length ? `<div class="list">${presu.map(j => { const o = j.offers.find(x => x.pid === p.id); return card(j, `Presupuesto enviado · ${money(o ? o.precio : 0)}`, 'n'); }).join('')}</div>` : '<div class="card small mut">No tenés presupuestos esperando respuesta.</div>'}
       ${perd.length ? `<h3 class="sh" style="margin:24px 0 12px">No te eligieron</h3><div class="list">${perd.map(j => card(j, j.estado === 'cancelado' ? 'El cliente canceló el pedido' : 'Eligió a otro profesional', '')).join('')}</div>` : ''}`
     : emptyState('inbox', 'No tenés presupuestos esperando', 'Los presupuestos que mandes quedan acá hasta que el cliente responda.', ['Ver pedidos nuevos', 'trab:nuevos']);
-  else body = term.length ? `<div class="list">${term.map(j => card(j, j.estado === 'finalizado' ? 'Terminado' : 'Cancelado', j.estado === 'finalizado' ? 'v' : 'r')).join('')}</div>`
-    : emptyState('check', 'Todavía no terminaste trabajos', 'Cada trabajo que termines queda guardado acá.', ['Ver pedidos nuevos', 'trab:nuevos']);
+  else body = conf.length || term.length ? `${confH}${term.length ? `${conf.length ? '<h3 class="sh" style="margin:24px 0 12px">Terminados</h3>' : ''}<div class="list">${term.map(j => card(j, j.estado === 'finalizado' ? 'Terminado' : 'Cancelado', j.estado === 'finalizado' ? 'v' : 'r')).join('')}</div>` : ''}`
+    : emptyState('check', 'Todavía no tenés trabajos', 'Cuando un cliente acepte tu presupuesto, el trabajo aparece acá con su turno.', ['Ver pedidos nuevos', 'trab:nuevos']);
   view(seg + `<div style="margin-top:16px">${body}</div>`);
 }
 ACT.trabSeg = k => { V.trabSeg = k; NEXT_ANIM = 'fade'; render(); };
@@ -3144,13 +3141,12 @@ function vAgenda() {
   const p = me(); p.agenda = normAg(p.agenda || defAgenda()); const ag = p.agenda;
   const js = DB.jobs.filter(j => j.prov === p.id && j.turno && !['finalizado', 'cancelado'].includes(j.estado)).sort((a, b) => a.turno.localeCompare(b.turno));
   view(`${negBackBtn()}<h2 style="margin:12px 0 12px">Agenda</h2>
-   ${handySays('Marcá en qué franjas podés trabajar. Este es tu horario: lo ven los clientes en tu perfil y te ofrezco solo estos turnos al presupuestar.')}
    <div class="sec"><h3 class="sh">Próximos turnos</h3>
     ${js.length ? `<div class="list">${js.map(j => `<button class="card jobcard" data-a="job" data-v="${j.id}"><div class="r1"><h3>${esc(slotLabel(j.turno))}</h3><span class="price" style="font-size:16px">${money(j.precio)}</span></div>
       <div class="small mut">${esc(j.caso)} · ${esc(j.un)} · ${esc(j.zona.split(',')[0])}</div><div class="meta"><span class="tag y">${stageName(j)}</span></div></button>`).join('')}</div>`
       : `<div class="card small mut">Todavía no tenés turnos. Cuando un cliente acepte tu presupuesto y elija horario, aparece acá.</div>`}</div>
    <div class="sec"><h3 class="sh">Tu disponibilidad semanal</h3>
-    <p class="small mut" style="margin:4px 0 12px">Tocá las franjas horarias en las que podés ir. “18+” es desde las 18 h.</p>
+    <p class="small mut" style="margin:4px 0 12px">Tocá las franjas en las que podés trabajar. Los clientes solo pueden elegir esos turnos.</p>
     <div class="card agw">${[1, 2, 3, 4, 5, 6, 0].map(d => `<div class="agday"><b>${DOW[d]}</b><div class="agfr">${FRK.map(f => { const on = (ag[d] || []).includes(f); return `<button class="${on ? 'on' : ''}" data-a="agTog" data-v="${d}|${f}" aria-pressed="${on}" aria-label="${DOWL[d]} ${FR[f]}">${FRS[f]}</button>`; }).join('')}</div></div>`).join('')}</div></div>`);
 }
 ACT.agTog = v => { const p = me(), [d, f] = v.split('|'); p.agenda = normAg(p.agenda || defAgenda()); const a = p.agenda[d] = p.agenda[d] || [];
@@ -3174,7 +3170,7 @@ ACT.savePrecios = () => { const p = me(); Object.assign(p, {vis:Math.max(0, +$('
 function vResenas() {
   const p = me(), rev = (p.rev || []).map((r, i) => [r, i]).reverse();
   view(`${negBackBtn()}<h2 style="margin:12px 0 12px">Reseñas</h2>
-   ${rev.length ? '' : '<p class="small mut" style="margin:0">Cuando termines un trabajo, el cliente puede dejarte una reseña. Aparecen acá y en tu perfil.</p>'}
+   ${rev.length ? '' : emptyState('check', 'Todavía no tenés reseñas', 'Cuando termines un trabajo, el cliente puede dejarte una. Aparecen acá y en tu perfil.', ['Ver pedidos nuevos', 'trab:nuevos'])}
    ${rev.length ? `<div class="stat" style="margin-top:16px"><div class="card"><b>${String(avg(p)).replace('.', ',')} ★</b><span>promedio</span></div><div class="card"><b class="num">${rev.length}</b><span>reseña${rev.length === 1 ? '' : 's'}</span></div></div>
     <div class="card stack" style="margin-top:12px">${rev.map(([r, i]) => `<div class="review"><span class="stars">${'★'.repeat(r.s)}</span> <b>${esc(r.from)}</b>${r.c ? `<div class="small mut">${esc(r.c)}</div>` : ''}${r.resp ? `<div class="reply"><b>Tu respuesta</b>${esc(r.resp)}</div>` : ''}<button class="textlink" style="margin-top:6px" data-a="replyRev" data-v="${i}">${r.resp ? 'Editar respuesta' : 'Responder'}</button></div>`).join('')}</div>` : ''}`);
 }
@@ -3252,25 +3248,16 @@ ACT.verificar = async (v, btn) => {
   catch (e) { done(); toast(e.message === 'limite' ? 'Llegaste al máximo de intentos por hoy. Probá mañana.' : e.message === 'ya_verificado' ? 'Tu identidad ya está verificada.' : 'No pudimos abrir la verificación. Probá de nuevo.'); }
 };
 function vPerProv() {
-  const u = me(), ch = perfilChecks(u), ok = ch.filter(x => x[2]).length, pct = Math.round(ok / ch.length * 100), port = u.port || [], txt = u.portTxt || [];
+  const u = me(), ch = perfilChecks(u), ok = ch.filter(x => x[2]).length, pct = Math.round(ok / ch.length * 100), port = u.port || [];
   const fin = DB.jobs.filter(j => j.prov === u.id && j.estado === 'finalizado').length, prom = avg(u);
   const sec = (k, img, fb, t, d) => `<button class="card casaitem" data-a="editSec" data-v="${k}">${catImg(img, fb, 'sm')}<span class="ct"><b>${t}</b><span class="small mut">${d}</span></span>${ico('back').replace('<svg', '<svg class="go"')}</button>`;
-  const head = (t, k) => `<div class="row" style="justify-content:space-between;align-items:baseline;margin-bottom:8px"><h3 class="sh" style="margin:0">${t}</h3><button class="textlink" data-a="editSec" data-v="${k}">Editar</button></div>`;
   view(`<div style="display:flex;gap:16px;align-items:center">${avatar(u.nombre, u.foto, 'lg', 'background:var(--acc);color:var(--accInk)')}<div style="min-width:0;flex:1"><h2 style="margin:0">${esc(u.nombre)}</h2><span class="mut small">${esc(u.rubro)} · ${esc(u.zona)}</span></div></div>
    <div class="meta" style="margin:12px 0 0">${idBadge(u)}${u.mat ? `<span class="tag b">Matrícula ${esc(u.mat)}</span>` : ''}${plusBadge(u)}</div>
    ${verifCard(u)}
-   <div class="card switch" style="margin-top:16px"><div><b>Disponible para pedidos</b><div class="small mut">${u.on ? 'Te llegan pedidos nuevos de tu zona' : 'No te llegan pedidos nuevos'}</div></div><button class="tg ${u.on ? 'on' : ''}" data-a="tog" aria-pressed="${u.on}" aria-label="Disponible"></button></div>
-   ${pct < 100 ? `<div class="card armado" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>Tu perfil está al ${pct}%</b><span class="small mut">${ok} de ${ch.length}</span></div><span class="gprog" style="margin:8px 0 12px"><i style="width:${pct}%"></i></span>
-     <ul class="todo">${ch.filter(x => !x[2]).map(([k, t, , d]) => `<li><button data-a="editSec" data-v="${k}"><span class="tb"></span><span class="ct"><b>${t}</b><span class="small mut">${d}</span></span>${ico('back').replace('<svg', '<svg class="go"')}</button></li>`).join('')}</ul></div>` : ''}
+   ${pct < 100 ? `<div class="card armado" style="margin-top:16px"><div class="row" style="justify-content:space-between"><b>Tu perfil está al ${pct}%</b><span class="small mut">${ok} de ${ch.length}</span></div><span class="gprog" style="margin:8px 0 12px"><i style="width:${pct}%"></i></span>
+     <ul class="todo">${ch.filter(x => !x[2]).slice(0, 2).map(([k, t, , d]) => `<li><button data-a="editSec" data-v="${k}"><span class="tb"></span><span class="ct"><b>${t}</b><span class="small mut">${d}</span></span>${ico('back').replace('<svg', '<svg class="go"')}</button></li>`).join('')}</ul></div>` : ''}
    <div class="stat3"><div class="card"><b>${prom === 'Nuevo' ? '—' : String(prom).replace('.', ',') + ' ★'}</b><span>${u.rev.length} reseña${u.rev.length === 1 ? '' : 's'}</span></div><div class="card"><b class="num">${fin}</b><span>trabajo${fin === 1 ? '' : 's'} hecho${fin === 1 ? '' : 's'}</span></div><div class="card"><b class="num">${u.anios || '—'}</b><span>años de oficio</span></div></div>
-   <div class="sec"><h3 class="sh">Sobre vos</h3><div class="card" style="margin-top:8px">${u.bio ? `<p style="margin:0">${esc(u.bio)}</p>` : '<p class="mut small" style="margin:0">Todavía no escribiste tu presentación.</p>'}
-     ${(u.esp || []).length ? `<div class="meta" style="margin-top:12px">${u.esp.map(x => `<span class="tag b">${esc(x)}</span>`).join('')}</div>` : ''}</div></div>
-   <div class="sec"><h3 class="sh">Cómo trabajás</h3><div class="card conds" style="margin:8px 0 0">
-     <div><span>Visita</span><b class="num">${u.vis ? money(u.vis) : '—'}</b>${u.vis && u.visDesc ? '<small>Se descuenta si hacés el trabajo</small>' : ''}</div>
-     <div><span>Trabajo mínimo</span><b class="num">${u.min ? money(u.min) : '—'}</b></div>
-     <div><span>Hasta dónde vas</span><b>${esc(u.radio || 'Hasta 5 km')}</b></div>
-     <div><span>Horario</span><b>${esc(horTxt(u.agenda || defAgenda()) || '—')}</b></div></div>
-</div>
+   <button class="btn w" style="margin-top:12px" data-a="verPublico">${ico('eye')} Cómo te ven los clientes</button>
    <div class="sec"><h3 class="sh">Editar tu perfil</h3><div class="list" style="margin-top:8px">
     ${sec('datos', 'n_datos', 'user', 'Foto y datos', 'Nombre, usuario, celular y zona')}
     ${sec('present', 'n_present', 'chat', 'Presentación', 'Sobre vos y especialidades')}
@@ -3278,8 +3265,6 @@ function vPerProv() {
     ${sec('galeria', 'n_galeria', 'cam', 'Fotos de trabajos', `${port.length} de 9 fotos`)}
     ${sec('neg:precios', 'n_precios', 'box', 'Precios y condiciones', 'Visita y trabajo mínimo')}
    </div></div>
-   ${port.length ? `<div class="sec"><h3 class="sh">Fotos de trabajos</h3><div class="pgrid" style="margin-top:8px">${port.slice(0, 6).map((x, i) => `<button class="gph" data-a="verFoto" data-v="me|${i}"><img src="${safeImg(x)}" alt="${esc(txt[i] || 'Trabajo realizado')}"></button>`).join('')}</div>${port.length > 6 ? `<p class="small mut" style="margin:8px 0 0">y ${port.length - 6} más</p>` : ''}</div>` : ''}
-   <button class="btn w" style="margin-top:16px" data-a="verPublico">${ico('eye')} Cómo te ven los clientes</button>
    ${tail(true)}`);
 }
 ACT.editSec = k => {
@@ -3322,7 +3307,7 @@ function vEditProv() {
     <span class="hint" style="text-align:center">${n} de 9 fotos</span>${foot}`);
   }
   return view(`${head('Tu oficio', '')}
-    <label class="f">Rubro<input value="${esc(u.rubro)}" disabled><span class="hint">Para cambiar de rubro, escribinos desde Ajustes.</span></label>
+    <label class="f">Rubro<input value="${esc(u.rubro)}" disabled><span class="hint">Por ahora el rubro no se puede cambiar.</span></label>
     ${inp('e_mat', 'Matrícula', keep('e_mat', u.mat || ''), 'text', '', ['Gas', 'Electricidad'].includes(u.rubro) ? 'Obligatoria para ' + u.rubro.toLowerCase() : 'Opcional en ' + u.rubro.toLowerCase())}
     ${inp('e_anios', 'Años de experiencia', keep('e_anios', u.anios || ''), 'number')}
     <label class="f" for="e_radio">¿Hasta dónde vas?<select id="e_radio">${['Solo mi barrio', 'Hasta 5 km', 'Hasta 10 km', 'Toda CABA'].map(o => `<option ${o === keep('e_radio', u.radio || 'Hasta 5 km') ? 'selected' : ''}>${o}</option>`).join('')}</select><span class="hint">Te llegan solo los pedidos dentro de esa distancia.</span></label>
@@ -3501,7 +3486,6 @@ function vPer() {
     const js = DB.jobs.filter(j => j.uid === u.id);
     view(`<div style="display:flex;gap:16px;align-items:center">${avatar(u.nombre, u.foto, 'lg')}<div style="min-width:0;flex:1"><h2 style="margin:0">${esc(u.nombre)}</h2><span class="mut small">${u.usuario ? '@' + esc(u.usuario) + ' · ' : ''}${esc(u.mail)} · ${esc(u.zona)}</span></div></div>
      <div class="card" style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px">${u.plus ? `<div><b>Consultas ilimitadas</b><div class="small mut">HandyGo+ · sin publicidad</div></div><button class="btn g sm" data-a="credits">Ver plan</button>` : `<div><b class="num">${u.cr} consultas</b><div class="small mut">Plan gratuito</div></div><button class="btn y sm" data-a="credits">Sumar</button>`}</div>
-     <button class="card casaitem" style="margin-top:12px" data-a="casaFicha"><span class="ci">${ico('home')}</span><span class="ct"><b>Tu casa</b><span class="small mut">${esc(casaTxt(u) || 'Contale a Handy cómo es · opcional')}</span></span>${ico('back').replace('<svg', '<svg class="go"')}</button>
      ${tail()}`);
   } else vPerProv();
 }
@@ -3595,9 +3579,9 @@ ACT.legal = () => sheet(`<span class="eyebrow">Versión ${LEGAL_V}</span><h2>Té
   <li>Tu dirección y tu celular solo los ve el profesional que contratás.</li>
   <li>No vendemos tus datos.</li></ul>
   <h3>Servicios que usamos</h3>
-  <p>Para guardar los datos y responder al asistente usamos proveedores externos de nube e inteligencia artificial (Supabase, Vercel, Google Gemini, Groq y Cloudflare). Las fotos de herramientas y piezas tienen sus autores y licencias en Perfil → Créditos de imágenes, y el mapa usa datos de OpenStreetMap. Lo que escribís, fotografiás o grabás en el asistente se envía a esos servicios para procesarlo. No incluyas datos sensibles en tus consultas.</p>
+  <p>Para guardar los datos y responder al asistente usamos proveedores externos de nube e inteligencia artificial (Supabase, Vercel, Google Gemini, Groq y Cloudflare). Las fotos de herramientas y piezas tienen sus autores y licencias en Perfil → Ayuda y cuenta, y el mapa usa datos de OpenStreetMap. Lo que escribís, fotografiás o grabás en el asistente se envía a esos servicios para procesarlo. No incluyas datos sensibles en tus consultas.</p>
   <h3>Tus derechos (Ley 25.326)</h3>
-  <p>Podés acceder a tus datos, corregirlos desde Perfil → Editar perfil y eliminar tu cuenta con todos tus datos desde Perfil → Eliminar cuenta. La Agencia de Acceso a la Información Pública es el órgano de control de la Ley 25.326 y recibe denuncias por incumplimientos.</p>
+  <p>Podés acceder a tus datos, corregirlos desde Perfil → Editar perfil y eliminar tu cuenta con todos tus datos desde Perfil → Ayuda y cuenta. La Agencia de Acceso a la Información Pública es el órgano de control de la Ley 25.326 y recibe denuncias por incumplimientos.</p>
   <h3>Cambios</h3>
   <p>Si cambiamos estos términos, te lo vamos a avisar en la app.</p>
  </div><button class="btn g w" style="margin-top:16px" data-a="close">Cerrar</button>`);
@@ -3644,12 +3628,14 @@ ACT.doDelAcc = async (v, btn) => {
   if (error) { $('#err2').textContent = 'No se pudo eliminar la cuenta. Revisá tu conexión e intentá de nuevo.'; return; }
   closeSheet(); toast('Cuenta eliminada'); cloudLogout();
 };
+ACT.ayuda = () => { const row = (a, ic, t) => `<button data-a="${a}">${ico(ic)}<span>${t}</span>${flecha()}</button>`;
+  sheet(`<h2>Ayuda y cuenta</h2><div class="settings">${row('verTutorial', 'eye', 'Ver el tutorial de nuevo')}${row('legal', 'shield', 'Términos y privacidad')}${row('creditos', 'cam', 'Créditos de imágenes')}${row('reset', 'trash', 'Borrar datos de este dispositivo')}</div>
+   <button class="dangerlink" data-a="delAcc">Eliminar cuenta</button>`); };
+ACT.verTutorial = () => { closeSheet(); ACT.tourAgain(); };
 function tail() {
   const row = (a, ic, t) => `<button data-a="${a}">${ico(ic)}<span>${t}</span>${ico('back').replace('<svg', '<svg class="go"')}</button>`;
   return `<div class="sec"><h3 class="sh">Ajustes</h3><div class="settings">
-   ${DB.cur && DB.cur.t === 'p' ? '' : row('edit', 'edit', 'Editar perfil')}${row('tourAgain', 'eye', 'Ver el tutorial de nuevo')}${row('legal', 'shield', 'Términos y privacidad')}${row('creditos', 'eye', 'Créditos de imágenes')}${row('reset', 'trash', 'Borrar datos de este dispositivo')}${row('logout', 'user', 'Cerrar sesión')}</div>
-   <button class="dangerlink" data-a="delAcc">Eliminar cuenta</button>
-   <p class="hint" style="text-align:center;margin-top:12px">HandyGo · Te ayudamos a resolverlo, te conectamos si hace falta.</p></div>`;
+   ${DB.cur && DB.cur.t === 'p' ? '' : row('edit', 'edit', 'Editar perfil')}${row('ayuda', 'shield', 'Ayuda y cuenta')}${row('logout', 'user', 'Cerrar sesión')}</div></div>`;
 }
 
 /* ============================================================
